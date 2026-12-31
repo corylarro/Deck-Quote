@@ -13,7 +13,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script src="/config.js"></script>
 <style>
-:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--bg:#f3f4f5}
+:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--accent-hi:#f0a070;--bg:#f3f4f5}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 a{color:var(--ink)}a:hover{color:var(--accent);text-decoration:underline}
@@ -25,7 +25,7 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;paddin
 .brand b{font:800 20px Archivo,Inter,sans-serif}
 .brand small{font-size:13px;color:#a9b0b8}
 nav{display:flex;flex-wrap:wrap;gap:20px;font-size:15px}
-nav a{color:#fff;text-decoration:none}nav a.ph{color:#f0a070;font-weight:600}
+nav a{color:#fff;text-decoration:none}nav a.ph{color:var(--accent-hi);font-weight:600}
 .hero{padding:40px 20px 24px}
 .hero h1{font:800 clamp(32px,6vw,46px)/1.05 Archivo,Inter,sans-serif;max-width:760px;margin-bottom:12px}
 .hero p{margin:0;font-size:17px;color:var(--dim);max-width:640px}
@@ -106,7 +106,7 @@ input[aria-invalid=true]{border-color:#b42318}
 .modal code{background:var(--bg);padding:10px 12px;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
 footer{border-top:1px solid #e1e4e7;padding:22px 20px 32px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;max-width:1240px;margin:0 auto}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
-.tryown{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7f1;border:1px solid #f1d3bf;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--dim)}
+.tryown{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7f1;background:color-mix(in srgb,var(--accent) 7%,#fff);border:1px solid #f1d3bf;border-color:color-mix(in srgb,var(--accent) 28%,#fff);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--dim)}
 .tryown button{min-height:40px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font:600 14px Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer}
 .mine{background:#17191c;color:#fff}
 .mine .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:12px;padding-bottom:12px;font-size:14px}
@@ -138,10 +138,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2f6f
 <a class="skip" href="#designer">Skip to the deck designer</a>
 <header><div class="wrap">
 <div class="brand">
-<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 20 L14 8 L25 20" fill="none" stroke="#f0a070" stroke-width="3" stroke-linejoin="round"/><path d="M6 24 H22" stroke="#fff" stroke-width="3"/></svg>
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 20 L14 8 L25 20" fill="none" style="stroke:var(--accent-hi)" stroke-width="3" stroke-linejoin="round"/><path d="M6 24 H22" stroke="#fff" stroke-width="3"/></svg>
 <b data-brand>Ridgeline Decks</b><small id="sampleTag">Sample builder</small>
 </div>
-<nav><a href="#">Decks</a><a href="#">Pergolas</a><a href="#">Our work</a><a class="ph" href="#" data-phone>(503) 555-0142</a></nav>
+<nav><a href="#" data-demo-nav>Decks</a><a href="#" data-demo-nav>Pergolas</a><a href="#" data-demo-nav>Our work</a><a class="ph" href="#" data-phone>(503) 555-0142</a></nav>
 </div></header>
 <div class="mine" id="mine" hidden><div class="wrap"><strong>This is your demo.</strong><span>Share it, or send it to a homeowner:</span><code id="mineLink"></code><button type="button" id="mineCopy">Copy link</button><a href="/setup" id="mineEdit">Edit prices</a></div></div>
 
@@ -359,10 +359,16 @@ const params = new URLSearchParams(location.search);
 const EMBED = params.get('embed') === '1';
 
 // ---------- branding ----------
-document.documentElement.style.setProperty('--accent', window.DQ.accent(CFG.color));
+window.DQ.brand(CFG.color);
+// Branded links show only the builder's name and phone, not the sample site's placeholder menu.
+if (params.get('b')) document.querySelectorAll('[data-demo-nav]').forEach((a) => a.remove());
 window.DQ.groups();
 document.querySelectorAll('[data-brand]').forEach((n) => { n.textContent = CFG.name; });
-document.querySelectorAll('[data-phone]').forEach((n) => { n.textContent = CFG.phone; });
+document.querySelectorAll('[data-phone]').forEach((n) => {
+  n.textContent = CFG.phone;
+  const d = CFG.phone.replace(/\D/g, '');
+  if (d.length === 10) n.href = 'tel:+1' + d;
+});
 $('sampleTag').hidden = !CFG.sample;
 $('priceNote').textContent = (CFG.sample ? 'Sample pricing. ' : 'Based on ' + CFG.name + ' pricing. ') + 'Planning estimate, not a binding quote. Final price after a free site visit, depending on slope, footings, permits and current material prices.';
 if (EMBED) document.body.classList.add('embed');

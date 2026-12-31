@@ -89,6 +89,21 @@
     return '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
   }
 
+  // Accent for the dark header (house icon, phone, header links): lighten the brand color
+  // until it reaches 4.5:1 against the header background. The sample builder keeps its original tint.
+  function accentDark(hex) {
+    if (hex.toLowerCase() === DEFAULTS.color) return '#f0a070';
+    let rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const bg = lum([23, 25, 28]);
+    for (let i = 0; i < 60 && (lum(rgb) + 0.05) / (bg + 0.05) < 4.6; i++) rgb = rgb.map((v) => Math.ceil(v + (255 - v) * 0.08));
+    return '#' + rgb.map((v) => Math.min(255, v).toString(16).padStart(2, '0')).join('');
+  }
+  // Sets --accent (light backgrounds) and --accent-hi (dark header) for a brand color.
+  function brand(hex) {
+    document.documentElement.style.setProperty('--accent', accent(hex));
+    document.documentElement.style.setProperty('--accent-hi', accentDark(hex));
+  }
+
   // Pricing. Each line item is rounded to the nearest $100 first, and the total is the sum of
   // the rounded lines, so the parts shown always add up to the total shown.
   const r100 = (v) => Math.round(v / 100) * 100;
@@ -119,5 +134,5 @@
     });
   }
 
-  window.DQ = { DEFAULTS, merge, encode, decode, current, formatPhone, teardown, TEAR_HEIGHTS, accent, money, range, priceLines, parseRange, groups };
+  window.DQ = { DEFAULTS, merge, encode, decode, current, formatPhone, teardown, TEAR_HEIGHTS, accent, accentDark, brand, money, range, priceLines, parseRange, groups };
 })();

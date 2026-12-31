@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
 <script src="/config.js"></script>
 <style>
-:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--bg:#f3f4f5}
+:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--accent-hi:#f0a070;--bg:#f3f4f5}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 header{background:var(--ink);color:#fff}
@@ -159,7 +159,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     $('link').textContent = link;
     $('preview').href = link;
     $('embed').value = `<div id="deck-quote"></div>\n<script src="${location.origin}/embed.js" data-config="${enc}" async><\/script>`;
-    document.documentElement.style.setProperty('--accent', window.DQ.accent(cfg.color));
+    window.DQ.brand(cfg.color);
     history.replaceState(null, '', '/setup?b=' + enc);
   }
   fill(cfg); out();

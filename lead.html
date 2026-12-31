@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
 <script src="/config.js"></script>
 <style>
-:root{--accent:#b8541f}
+:root{--accent:#b8541f;--accent-hi:#f0b48a}
 *{box-sizing:border-box}
 body{margin:0;background:#17191c;font-family:Inter,system-ui,sans-serif;color:#17191c}
 .app{max-width:420px;min-height:100vh;margin:0 auto;background:#f3f4f5;display:flex;flex-direction:column}
@@ -18,7 +18,7 @@ body{margin:0;background:#17191c;font-family:Inter,system-ui,sans-serif;color:#1
 .badge{font-size:12px;background:var(--accent);color:#fff;padding:4px 10px;border-radius:999px;font-weight:600}
 h1{margin:0;font:800 28px/1.05 Archivo,Inter,sans-serif}
 .where{font-size:14px;color:#d5dade}
-.sample{font-size:13px;color:#f0b48a}
+.sample{font-size:13px;color:var(--accent-hi)}
 .body{padding:16px;display:flex;flex-direction:column;gap:10px;flex-grow:1}
 .card{background:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
 .k{font-size:13px;color:#5b6169}
@@ -82,7 +82,7 @@ a:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
   const b = new URLSearchParams(location.search).get('b');
   // Branding: the link's ?b= first, then the branding sent with this lead, else the sample builder.
   const cfg = b ? window.DQ.decode(b) : L && L.cfg ? window.DQ.decode(L.cfg) : window.DQ.merge(null);
-  document.documentElement.style.setProperty('--accent', window.DQ.accent(cfg.color));
+  window.DQ.brand(cfg.color);
   $('brand').textContent = cfg.name;
   if (b) $('back').href = '/?b=' + encodeURIComponent(b);
   const smsLink = (digits, body) => 'sms:+1' + digits + '?&body=' + encodeURIComponent(body);

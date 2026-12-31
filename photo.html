@@ -10,7 +10,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script src="/config.js"></script>
 <style>
-:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--bg:#f3f4f5}
+:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--accent-hi:#f0a070;--bg:#f3f4f5}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 a{color:var(--ink)}
@@ -21,7 +21,7 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;paddin
 .brand{display:flex;align-items:center;gap:10px;flex-grow:1}
 .brand b{font:800 20px Archivo,Inter,sans-serif}
 .brand small{font-size:13px;color:#a9b0b8}
-header a{color:#f0a070;font-weight:600;text-decoration:none;font-size:15px}
+header a{color:var(--accent-hi);font-weight:600;text-decoration:none;font-size:15px}
 .hero{padding:36px 20px 20px}
 .hero h1{font:800 clamp(30px,6vw,44px)/1.05 Archivo,Inter,sans-serif;max-width:720px;margin-bottom:10px}
 .hero p{margin:0;font-size:17px;color:var(--dim);max-width:620px}
@@ -105,7 +105,7 @@ a:hover{color:var(--accent)}
 <a class="skip" href="#start">Skip to the photo tool</a>
 <header><div class="wrap">
 <div class="brand">
-<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 20 L14 8 L25 20" fill="none" stroke="#f0a070" stroke-width="3" stroke-linejoin="round"/><path d="M6 24 H22" stroke="#fff" stroke-width="3"/></svg>
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 20 L14 8 L25 20" fill="none" style="stroke:var(--accent-hi)" stroke-width="3" stroke-linejoin="round"/><path d="M6 24 H22" stroke="#fff" stroke-width="3"/></svg>
 <b data-brand>Ridgeline Decks</b><small id="sampleTag">Sample builder</small>
 </div>
 <a href="/" id="to3d">Design in 3D instead</a>
@@ -257,7 +257,7 @@ const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const CFG = window.DQ.current();
 const params = new URLSearchParams(location.search);
 const B = params.get('b');
-document.documentElement.style.setProperty('--accent', window.DQ.accent(CFG.color));
+window.DQ.brand(CFG.color);
 window.DQ.groups();
 document.querySelectorAll('[data-brand]').forEach((n) => { n.textContent = CFG.name; });
 $('sampleTag').hidden = !CFG.sample;
