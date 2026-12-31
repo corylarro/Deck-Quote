@@ -89,6 +89,23 @@
     return '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
   }
 
+  // Pricing. Each line item is rounded to the nearest $100 first, and the total is the sum of
+  // the rounded lines, so the parts shown always add up to the total shown.
+  const r100 = (v) => Math.round(v / 100) * 100;
+  const money = (v) => '$' + r100(v).toLocaleString('en-US');
+  const range = (lo, hi) => money(lo) + ' to ' + money(hi);
+  function priceLines(lines) {
+    const items = lines.filter(Boolean).map((l) => {
+      const lo = r100(l.lo), hi = r100(l.hi);
+      return Object.assign({}, l, { lo, hi, text: range(lo, hi) });
+    });
+    const lo = items.reduce((t, l) => t + l.lo, 0), hi = items.reduce((t, l) => t + l.hi, 0);
+    console.assert(lo === items.reduce((t, l) => t + l.lo, 0) && lo % 100 === 0 && hi % 100 === 0, 'total must equal the sum of line items');
+    return { items, lo, hi, text: range(lo, hi) };
+  }
+  // "$17,000 to $25,400" -> [17000, 25400]
+  const parseRange = (t) => (String(t).match(/\$[\d,]+/g) || []).map((m) => +m.replace(/[$,]/g, ''));
+
   // Name each group of choices after its heading, so screen readers announce "Material, group" etc.
   function groups(root) {
     (root || document).querySelectorAll('.grp > h2').forEach((h, i) => {
@@ -102,5 +119,5 @@
     });
   }
 
-  window.DQ = { DEFAULTS, merge, encode, decode, current, formatPhone, teardown, TEAR_HEIGHTS, accent, groups };
+  window.DQ = { DEFAULTS, merge, encode, decode, current, formatPhone, teardown, TEAR_HEIGHTS, accent, money, range, priceLines, parseRange, groups };
 })();

@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     `Name: ${clip(b.name, 80)}`,
     `Phone: ${fmt}`,
     `ZIP: ${zip}`,
-    `Quoted: ${clip(b.price, 40)}`,
+    `Quoted: ${clip(b.price, 40)}${b.tear && b.newPrice ? ` (new deck ${clip(b.newPrice, 40)} plus tear-down ${clip(b.tear.price, 40)})` : ''}`,
     `Shape: ${clip(b.shape, 20)}`,
     `Size: ${clip(b.w, 4)} x ${clip(b.d, 4)} ft${+b.wing ? ` + ${clip(b.wing, 4)} ft wing` : ''}, ${clip(b.area, 6)} sq ft`,
     `Material: ${clip(b.material, 30)}, ${clip(b.color, 30)}`,

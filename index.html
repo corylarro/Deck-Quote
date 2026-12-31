@@ -522,7 +522,6 @@ function plan() {
 }
 
 // ---------- pricing ----------
-const money = (v) => '$' + (Math.round(v / 100) * 100).toLocaleString('en-US');
 function quote(P) {
   const rate = CFG.rates[S.mat];
   let lo = P.area * rate[0], hi = P.area * rate[1];
@@ -540,12 +539,13 @@ function quote(P) {
   let tear = null;
   if (S.tear) {
     const area = S.tearSame ? Math.round(P.area) : S.tearA, t = window.DQ.teardown(CFG, area, S.tearH);
-    tear = { area, height: window.DQ.TEAR_HEIGHTS[S.tearH], lo: t[0], hi: t[1], text: money(t[0]) + ' to ' + money(t[1]) };
+    tear = { key: 'tear', area, height: window.DQ.TEAR_HEIGHTS[S.tearH], lo: t[0], hi: t[1] };
     bits.push('tear-down of a ' + area + ' sq ft old deck');
   }
-  const newText = money(lo) + ' to ' + money(hi);
-  const tlo = lo + (tear ? tear.lo : 0), thi = hi + (tear ? tear.hi : 0);
-  return { text: money(tlo) + ' to ' + money(thi), sum: bits.join(' · '), newText, tear };
+  // Round each line to $100 first; the total is the sum of the rounded lines.
+  const pr = window.DQ.priceLines([{ key: 'new', lo, hi }, tear]);
+  const nd = pr.items[0], td = pr.items[1] || null;
+  return { text: pr.text, lo: pr.lo, hi: pr.hi, sum: bits.join(' · '), newText: nd.text, newLo: nd.lo, newHi: nd.hi, tear: td };
 }
 
 // ---------- UI ----------
@@ -634,7 +634,8 @@ $('lead').addEventListener('submit', (e) => {
     height: S.raised ? (S.shape === 'two' ? 'Two levels, 3 ft and 1.5 ft' : 'Raised, 3 ft') : 'Ground level',
     railFt: P.railFt, railStyle: S.rail ? RAILS[S.railStyle] : '',
     stairs: P.stair ? { w: Math.round(P.stair.w), pos: POS[S.stairPos] } : null,
-    tear: q.tear ? { area: q.tear.area, height: q.tear.height, price: q.tear.text } : null, newPrice: q.newText,
+    tear: q.tear ? { area: q.tear.area, height: q.tear.height, price: q.tear.text, lo: q.tear.lo, hi: q.tear.hi } : null,
+    newPrice: q.newText, newLo: q.newLo, newHi: q.newHi, lo: q.lo, hi: q.hi,
     railOn: S.rail, stairsOn: S.stairs, cfg: params.get('b') || null,
     seconds: Math.round((Date.now() - startedAt) / 1000), at: Date.now()
   };

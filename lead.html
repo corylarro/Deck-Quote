@@ -118,6 +118,9 @@ a:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
       $('book').href = smsLink(p, bookMsg(parts[0], L.w + ' × ' + L.d, L.material));
     }
     if (L.tear) {
+      // The quoted total is always the sum of the line items shown, even for leads saved before this rule.
+      const nd = window.DQ.parseRange(L.newPrice), td = window.DQ.parseRange(L.tear.price);
+      if (nd.length === 2 && td.length === 2) $('price').textContent = window.DQ.range(nd[0] + td[0], nd[1] + td[1]);
       $('tearTxt').textContent = L.tear.area + ' sq ft, ' + L.tear.height + ' (' + L.tear.price + ')';
       $('tearLine').hidden = false;
       $('split').textContent = 'New deck ' + L.newPrice + ' plus tear-down ' + L.tear.price;
