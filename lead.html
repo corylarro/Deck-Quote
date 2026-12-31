@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New deck lead | Builder view</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<script src="/config.js"></script>
+<style>
+:root{--accent:#b8541f;--accent-hi:#f0b48a}
+*{box-sizing:border-box}
+body{margin:0;background:#17191c;font-family:Inter,system-ui,sans-serif;color:#17191c}
+.app{max-width:420px;min-height:100vh;margin:0 auto;background:#f3f4f5;display:flex;flex-direction:column}
+.top{background:#17191c;color:#fff;padding:44px 20px 18px;display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.bar a{font-size:13px;color:#a9b0b8;text-decoration:none}
+.badge{font-size:12px;background:var(--accent);color:#fff;padding:4px 10px;border-radius:999px;font-weight:600}
+h1{margin:0;font:800 28px/1.05 Archivo,Inter,sans-serif}
+.where{font-size:14px;color:#d5dade}
+.sample{font-size:13px;color:var(--accent-hi)}
+.body{padding:16px;display:flex;flex-direction:column;gap:10px;flex-grow:1}
+.card{background:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.k{font-size:13px;color:#5b6169}
+.price{font:800 30px/1.1 Archivo,Inter,sans-serif}
+.rows{background:#fff;border-radius:16px;padding:4px 18px}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eceef0;font-size:15px}
+.rows div:last-child{border-bottom:0}
+.line{display:block}.line b{font-weight:600;white-space:nowrap}
+.rows span{color:#5b6169;flex:none;white-space:nowrap}.rows strong{text-align:right;min-width:0}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}
+.btn{min-height:52px;border-radius:12px;background:#fff;border:2px solid #17191c;color:#17191c;font-weight:600;font-size:16px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff;min-height:54px;font-size:17px}
+a:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+.bar a{display:inline-flex;align-items:center;min-height:32px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="app">
+<div class="top">
+<div class="bar"><a href="/" id="back">&larr; Homeowner view</a><span class="badge" id="brand">Ridgeline Decks</span></div>
+<h1 id="who">Jordan M. wants a deck</h1>
+<span class="where" id="where">Hillsboro, 97124 · 2 min ago · (503) 555-0187</span>
+<span class="sample" id="sampleNote">Sample lead. Design a deck on the homeowner view to see your own here.</span>
+</div>
+<div class="body">
+<div class="card">
+<span class="k">Quoted range</span>
+<span class="price" id="price">$17,000 to $25,400</span>
+<span class="k" id="split" hidden></span>
+<span class="k" id="story">Saw this price, then submitted. Designed for 4 min and compared cedar with composite.</span>
+</div>
+<div class="card" id="photoCard" hidden>
+<span class="k">Homeowner photo and mockup</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px">
+<figure style="margin:0"><img id="pBefore" alt="Homeowner's photo" style="width:100%;border-radius:10px;display:block"><figcaption class="k">Their photo</figcaption></figure>
+<figure style="margin:0" id="pAfterFig"><img id="pAfter" alt="AI mockup" style="width:100%;border-radius:10px;display:block"><figcaption class="k">AI mockup</figcaption></figure>
+</div>
+</div>
+<div class="rows">
+<div><span>Shape</span><strong id="shape">Rectangle</strong></div>
+<div><span>Size</span><strong id="size">16 × 12 ft, 192 sq ft</strong></div>
+<div><span>Material</span><strong id="mat">Composite, driftwood gray</strong></div>
+<div><span>Height</span><strong id="height">Raised, 3 ft</strong></div>
+<div><span>Railing</span><strong id="rail">36 linear ft, black metal</strong></div>
+<div><span>Stairs</span><strong id="stairs">4 ft wide, front</strong></div>
+<div id="tearLine" hidden><span>Tear-down</span><strong id="tearTxt"></strong></div>
+</div>
+<div class="acts">
+<a class="btn" id="call" href="tel:+15035550187"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>
+<a class="btn" id="text" href="sms:+15035550187"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Text</a>
+</div>
+<a class="btn main" id="book" href="#">Text to book a site visit</a>
+</div>
+</main>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  let L = null;
+  try { L = JSON.parse(sessionStorage.getItem('deckLead') || 'null'); } catch (_) {}
+  if (!(L && L.name)) L = null;
+  const b = new URLSearchParams(location.search).get('b');
+  // Branding: the link's ?b= first, then the branding sent with this lead, else the sample builder.
+  const cfg = b ? window.DQ.decode(b) : L && L.cfg ? window.DQ.decode(L.cfg) : window.DQ.merge(null);
+  window.DQ.brand(cfg.color);
+  $('brand').textContent = cfg.name;
+  if (b) $('back').href = '/?b=' + window.DQ.q(b);
+  const smsLink = (digits, body) => 'sms:+1' + digits + '?&body=' + encodeURIComponent(body);
+  const bookMsg = (first, size, material) => 'Hi ' + first + ', this is ' + cfg.name + '. Saw the ' + size + ' ' + material.toLowerCase() + ' deck you priced out on our site. Want to set up a quick 15-minute site visit this week?';
+  $('book').href = smsLink('5035550187', bookMsg('Jordan', '16 × 12', 'Composite'));
+  if (L) {
+    const list = (a) => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+    const mins = L.seconds < 60 ? 'under a minute' : Math.round(L.seconds / 60) + ' min';
+    const parts = L.name.trim().split(/\s+/);
+    const short = parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1][0] + '.' : parts[0];
+    const compared = (L.compared || []).map((m) => m.toLowerCase());
+    const ago = Math.max(0, Math.round((Date.now() - L.at) / 60000));
+    const p = L.phone || '';
+    $('who').textContent = short + ' wants a deck';
+    $('where').textContent = 'ZIP ' + L.zip + ' · ' + (ago < 1 ? 'just now' : ago + ' min ago') + (p ? ' · (' + p.slice(0, 3) + ') ' + p.slice(3, 6) + '-' + p.slice(6) : '');
+    $('price').textContent = L.price;
+    const chose = L.material.toLowerCase() + ' decking';
+    $('story').textContent = 'Saw this price, then submitted. Designed for ' + mins + '. ' +
+      (compared.length > 1 ? 'Compared ' + list(compared) + ', then selected ' + chose + '.' : 'Selected ' + chose + '.');
+    $('shape').textContent = L.shape || 'Rectangle';
+    $('size').textContent = L.w + ' × ' + L.d + ' ft' + (L.wing ? ' + ' + L.wing + ' ft wing' : '') + ', ' + L.area + ' sq ft';
+    $('mat').textContent = L.material + (L.color ? ', ' + L.color.toLowerCase() : '');
+    $('height').textContent = L.height;
+    // "None" only when the homeowner turned it off; otherwise say why there isn't any.
+    const low = /ground/i.test(L.height || '');
+    const railOff = L.railOn === false || (L.railOn === undefined && !L.railStyle);
+    $('rail').textContent = L.railFt ? L.railFt + ' linear ft' + (L.railStyle ? ', ' + L.railStyle.toLowerCase() : '') : railOff ? 'None' : 'Not needed';
+    const stairsOff = L.stairsOn === false || (L.stairsOn === undefined && !low);
+    $('stairs').textContent = L.stairs ? L.stairs.w + ' ft wide, ' + L.stairs.pos : low ? 'Not needed at this height' : stairsOff ? 'None' : 'Not needed';
+    if (p) {
+      $('call').href = 'tel:+1' + p;
+      $('text').href = 'sms:+1' + p;
+      $('book').href = smsLink(p, bookMsg(parts[0], L.w + ' × ' + L.d, L.material));
+    }
+    if (L.tear) {
+      // The quoted total is always the sum of the line items shown, even for leads saved before this rule.
+      const nd = window.DQ.parseRange(L.newPrice), td = window.DQ.parseRange(L.tear.price);
+      if (nd.length === 2 && td.length === 2) $('price').textContent = window.DQ.range(nd[0] + td[0], nd[1] + td[1]);
+      $('tearTxt').replaceChildren(L.tear.area + ' sq ft, ' + L.tear.height, document.createElement('br'), L.tear.price);
+      $('tearLine').hidden = false;
+      const line = (label, price) => { const d = document.createElement('span'); d.className = 'line'; d.append(label + ' ', Object.assign(document.createElement('b'), { textContent: price })); return d; };
+      $('split').replaceChildren(line('New deck', L.newPrice), line('Tear-down', L.tear.price));
+      $('split').hidden = false;
+    }
+    $('sampleNote').hidden = true;
+    // Photo card only when this lead came with a photo that is actually stored.
+    let I = null;
+    if (L.photo) { try { I = JSON.parse(sessionStorage.getItem('deckLeadImg') || 'null'); } catch (_) {} }
+    if (I && I.before) {
+      $('pBefore').src = I.before;
+      if (I.after) { $('pAfter').src = I.after; $('pAfterFig').hidden = false; } else $('pAfterFig').hidden = true;
+      $('photoCard').hidden = false;
+    }
+    document.title = short + ' wants a deck | Builder view';
+  }
+}
+</script>
+</body>
+</html>

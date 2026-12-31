@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design your deck | Instant 3D quote</title>
+<meta name="description" content="Pick a shape, size and material, spin your deck in 3D, see it in your yard, and get a real price range in 60 seconds.">
+<meta property="og:title" content="Design your deck. See your price in 60 seconds.">
+<meta property="og:description" content="An instant 3D deck quote widget for builders. Demo by Zero To Build.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="/config.js"></script>
+<style>
+:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--accent-hi:#f0a070;--bg:#f3f4f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--ink)}a:hover{color:var(--accent);text-decoration:underline}
+h1,h2{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--ink);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding-top:16px;padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;flex-grow:1}
+.brand b{font:800 20px Archivo,Inter,sans-serif}
+.brand small{font-size:13px;color:#a9b0b8}
+nav{display:flex;flex-wrap:wrap;gap:20px;font-size:15px}
+nav a{color:#fff;text-decoration:none}nav a.ph{color:var(--accent-hi);font-weight:600}
+.hero{padding:40px 20px 24px}
+.hero h1{font:800 clamp(32px,6vw,46px)/1.05 Archivo,Inter,sans-serif;max-width:760px;margin-bottom:12px}
+.hero p{margin:0;font-size:17px;color:var(--dim);max-width:640px}
+.tool{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;padding-bottom:48px}
+body.embed .tool{padding:0}
+body.embed header,body.embed .hero,body.embed footer{display:none}
+.viewer{flex:999 1 560px;position:relative;border-radius:18px;overflow:hidden;background:#dfe7ec center/cover no-repeat;height:580px}
+@media(max-width:700px){.viewer{height:400px}}
+@media(min-width:960px){.viewer{position:sticky;top:20px}}
+.viewer canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.viewer.photo canvas{touch-action:none}
+.chip{position:absolute;left:14px;border-radius:8px;padding:7px 12px;font-size:14px;white-space:nowrap}
+.chip.dim{top:14px;background:rgba(23,25,28,.85);color:#fff;font-weight:600}
+.chip.tip{bottom:14px;background:rgba(255,255,255,.92);font-size:13px}
+.chip.price{top:14px;left:auto;right:14px;background:var(--accent);color:#fff;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:transform .15s}
+.chip.price.bump{transform:scale(1.06)}
+@media(max-width:560px){.chip{font-size:13px;padding:6px 10px}.chip.dim{top:50px;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}}
+.photobar{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.95);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:6px 12px;align-items:end;font-size:13px}
+.photobar label{display:flex;flex-direction:column;gap:2px;color:var(--dim)}
+.photobar button{min-height:44px;border-radius:10px;border:1px solid #868c94;background:#fff;font:600 14px Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer}
+@media(max-width:700px){.photobar{grid-template-columns:repeat(3,minmax(0,1fr))}.photobar button{grid-column:1/-1}}
+.panel{flex:1 1 360px;background:#fff;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:22px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.panel h2{font-size:15px;font-weight:600}
+.grp{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;font-size:15px;color:var(--dim)}
+.row strong{color:var(--ink)}
+input[type=range]{accent-color:var(--accent);width:100%;height:32px;margin:0}
+.g2,.g3,.g4{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mat{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;height:100%;text-align:left;padding:10px;border-radius:12px;background:#fff;color:var(--ink);cursor:pointer;font:inherit;border:2px solid var(--line)}
+.mat[aria-pressed=true]{border-color:var(--accent)}
+.mat i{display:block;height:28px;border-radius:6px;flex:none}
+.mat b{font-size:14px;line-height:1.25;min-height:2.5em}.mat span{font-size:12px;color:var(--mute);margin-top:auto}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
+.sw span{font-size:14px;color:var(--dim);margin-left:4px}
+.seg{min-height:44px;border-radius:12px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:#fff;color:var(--ink);border:2px solid var(--line);padding:0 6px}
+.seg[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:12px;font-size:15px;min-height:32px;cursor:pointer}
+.chk input{accent-color:var(--accent);width:22px;height:22px;margin:0}
+.sub{display:flex;flex-direction:column;gap:8px;padding-left:34px}
+.sub small{font-size:13px;color:var(--mute)}
+.see{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.see label,.see button{min-height:56px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:600 14px/1.25 Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;padding:6px 10px}
+.tophoto{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:64px;padding:12px 14px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none}
+.tophoto:hover{color:#fff;text-decoration:none;filter:brightness(1.08)}
+.tophoto b{display:block;font:700 16px/1.25 Inter,system-ui,sans-serif}
+.tophoto span{display:block;font-size:13px;line-height:1.35}
+.tophoto svg{flex:none}
+.tophoto .go{margin-left:auto}
+.see label:focus-within{outline:3px solid #2f6fdb;outline-offset:2px}
+.est{background:var(--ink);color:#fff;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.est .k{font-size:13px;color:#b7bec6}
+.est{container-type:inline-size}
+.est .v{font:800 24px/1.1 Archivo,Inter,sans-serif;font-size:clamp(20px,8.5cqi,32px);white-space:nowrap}
+.est .s{font-size:14px;color:#d5dade}
+.est .split{font-size:14px;color:#fff;display:flex;flex-direction:column;gap:2px;border-top:1px solid #33373d;margin-top:8px;padding-top:8px}
+.est .split span{display:flex;justify-content:space-between;gap:10px}
+.est .f{font-size:12px;color:#9aa2ab;margin-top:6px}
+form{display:flex;flex-direction:column;gap:8px}
+form label{font-size:14px;color:var(--dim);margin-top:4px}
+form input{font:16px Inter,system-ui,sans-serif;padding:12px 14px;border:1px solid #868c94;border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+.err{font-size:13px;color:#b42318}
+input[aria-invalid=true]{border-color:#b42318}
+.cta{margin-top:8px;min-height:52px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
+.cta:hover{filter:brightness(.9)}
+.fine{font-size:12px;color:var(--mute)}
+.done{display:flex;flex-direction:column;gap:14px}
+.done h2{font:800 28px/1.1 Archivo,Inter,sans-serif}
+.done p{margin:0;color:var(--dim)}
+.done .sum{background:var(--bg);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.ghost{min-height:48px;border:1px solid #868c94;border-radius:12px;background:#fff;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.modal{position:fixed;inset:0;background:rgba(10,12,14,.55);display:grid;place-items:center;padding:20px;z-index:10}
+.modal>div{background:#fff;border-radius:18px;padding:24px;max-width:420px;display:flex;flex-direction:column;gap:12px}
+.modal h2{font:800 24px/1.1 Archivo,Inter,sans-serif}
+.modal p{margin:0;color:var(--dim)}
+.modal code{background:var(--bg);padding:10px 12px;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+footer{border-top:1px solid #e1e4e7;padding:22px 20px 32px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;max-width:1240px;margin:0 auto}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+.tryown{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff7f1;background:color-mix(in srgb,var(--accent) 7%,#fff);border:1px solid #f1d3bf;border-color:color-mix(in srgb,var(--accent) 28%,#fff);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--dim)}
+.tryown button{min-height:40px;border-radius:10px;border:2px solid var(--accent);background:#fff;color:var(--accent);font:600 14px Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer}
+.mine{background:#17191c;color:#fff}
+.mine .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-top:12px;padding-bottom:12px;font-size:14px}
+.mine code{background:#2a2d31;border-radius:8px;padding:8px 10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 200px;max-width:100%}
+.mine button,.mine a{min-height:40px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:600 14px Inter,system-ui,sans-serif;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.qs{max-width:460px!important;width:100%;max-height:calc(100vh - 40px);overflow:auto}
+.qs .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.qs .two.head{font-size:12px;color:var(--mute)}
+.qs label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--dim)}
+.qs input{font:16px Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #868c94;border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+.qs input[type=color]{width:56px;height:44px;padding:2px}
+.qs .row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.qs .more{font-size:14px;text-align:center}
+.skip{position:absolute;left:12px;top:-80px;z-index:20;background:#fff;color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.skip:focus{top:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mat{position:relative}
+.mat[aria-pressed=true]::after{content:"\2713";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/22px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.sw button{position:relative}
+.sw button[aria-pressed=true]::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translate(-50%,-70%) rotate(-45deg);filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
+.vctl{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.vctl button{width:44px;height:44px;border-radius:12px;border:1px solid #868c94;background:rgba(255,255,255,.94);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+@media(max-width:560px){.chip.tip{display:none}}
+.more{display:inline-block;padding:6px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#designer">Skip to the deck designer</a>
+<header><div class="wrap">
+<div class="brand">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 20 L14 8 L25 20" fill="none" style="stroke:var(--accent-hi)" stroke-width="3" stroke-linejoin="round"/><path d="M6 24 H22" stroke="#fff" stroke-width="3"/></svg>
+<b data-brand>Ridgeline Decks</b><small id="sampleTag">Sample builder</small>
+</div>
+<nav><a href="#" data-demo-nav>Decks</a><a href="#" data-demo-nav>Pergolas</a><a href="#" data-demo-nav>Our work</a><a class="ph" href="#" data-phone>(503) 555-0142</a></nav>
+</div></header>
+<div class="mine" id="mine" hidden><div class="wrap"><strong>This is your demo.</strong><span>Share it, or send it to a homeowner:</span><code id="mineLink"></code><button type="button" id="mineCopy">Copy link</button><a href="/setup" id="mineEdit">Edit prices</a></div></div>
+
+<main id="main">
+<section class="wrap hero">
+<h1>Design your deck. See your price in 60 seconds.</h1>
+<p>Replacing an old deck or building new? Pick a shape, size and material, see it on your own house, and get a real price range before anyone drives out.</p>
+</section>
+
+<section class="wrap tool" id="designer" tabindex="-1">
+<div class="viewer" id="viewer">
+<canvas id="cv" role="img" aria-label="3D preview of your deck"></canvas>
+<div class="chip dim" id="dims">16 × 12 ft</div>
+<div class="chip price" id="pill" aria-hidden="true"></div>
+<div class="chip tip" id="tip">Drag to spin</div>
+<div class="vctl" id="vctl">
+<button type="button" id="rotL" aria-label="Turn view left"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+<button type="button" id="rotR" aria-label="Turn view right"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+<button type="button" id="tiltB" aria-label="Change view height"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg></button>
+<button type="button" id="spinB" aria-pressed="false" aria-label="Pause rotation"><svg id="spinIco" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+</div>
+<div class="photobar" id="photobar" hidden>
+<label>Size<input type="range" id="pSize" min="0.4" max="2.5" step="0.01" value="1"></label>
+<label>Turn<input type="range" id="pTurn" min="-180" max="180" step="1" value="0"></label>
+<label>Tilt<input type="range" id="pTilt" min="5" max="60" step="1" value="22"></label>
+<label>Left / right<input type="range" id="pX" min="-40" max="40" step="0.5" value="0"></label>
+<label>Near / far<input type="range" id="pZ" min="-40" max="25" step="0.5" value="-6"></label>
+<button type="button" id="pExit">Done</button>
+</div>
+</div>
+
+<div class="panel">
+<div id="config" class="grp" style="gap:22px">
+
+<div class="grp">
+<h2>Shape</h2>
+<div class="g3">
+<button type="button" class="seg" data-set="shape" data-val="rect">Rectangle</button>
+<button type="button" class="seg" data-set="shape" data-val="l">L-shape</button>
+<button type="button" class="seg" data-set="shape" data-val="two">Two-level</button>
+</div>
+<div id="wingRow" class="grp" style="gap:4px" hidden>
+<label class="row" for="wing"><span>Wing depth</span><strong id="wingv">8 ft</strong></label>
+<input id="wing" type="range" min="6" max="12" step="1" value="8">
+</div>
+</div>
+
+<div class="grp" style="gap:8px">
+<h2>Size</h2>
+<label class="row" for="w"><span>Width along the house</span><strong id="wv">16 ft</strong></label>
+<input id="w" type="range" min="10" max="28" step="1" value="16">
+<label class="row" for="d"><span>Depth into the yard</span><strong id="dv">12 ft</strong></label>
+<input id="d" type="range" min="8" max="20" step="1" value="12">
+</div>
+
+<div class="grp">
+<h2>Material</h2>
+<div class="g3" id="mats"></div>
+<div class="sw" id="colors" role="group" aria-label="Board color"></div>
+</div>
+
+<div class="grp">
+<h2>Height</h2>
+<div class="g2">
+<button type="button" class="seg" data-set="raised" data-val="false">Ground level</button>
+<button type="button" class="seg" data-set="raised" data-val="true">Raised, 3 ft</button>
+</div>
+</div>
+
+<div class="grp" style="gap:12px">
+<h2>Railing</h2>
+<label class="chk"><input type="checkbox" id="rail" checked>Railing on open sides</label>
+<div class="sub" id="railRow">
+<div class="g4">
+<button type="button" class="seg" data-set="railStyle" data-val="wood">Wood</button>
+<button type="button" class="seg" data-set="railStyle" data-val="aluminum">Metal</button>
+<button type="button" class="seg" data-set="railStyle" data-val="cable">Cable</button>
+<button type="button" class="seg" data-set="railStyle" data-val="glass">Glass</button>
+</div>
+</div>
+</div>
+
+<div class="grp" style="gap:12px" id="stairsGrp">
+<h2>Stairs</h2>
+<label class="chk"><input type="checkbox" id="stairs" checked>Stairs to the yard</label>
+<div class="sub" id="stairRow">
+<small>Where</small>
+<div class="g3">
+<button type="button" class="seg" data-set="stairPos" data-val="front">Front</button>
+<button type="button" class="seg" data-set="stairPos" data-val="left">Left side</button>
+<button type="button" class="seg" data-set="stairPos" data-val="right">Right side</button>
+</div>
+<small>Width</small>
+<div class="g3">
+<button type="button" class="seg" data-set="stairW" data-val="4">4 ft</button>
+<button type="button" class="seg" data-set="stairW" data-val="6">6 ft</button>
+<button type="button" class="seg" data-set="stairW" data-val="8">8 ft</button>
+</div>
+</div>
+</div>
+
+<div class="grp" style="gap:12px">
+<h2>Existing deck</h2>
+<label class="chk"><input type="checkbox" id="tear" checked>Tear out an old deck first</label>
+<div class="sub" id="tearRow">
+<small>Old deck height</small>
+<div class="g3">
+<button type="button" class="seg" data-set="tearH" data-val="low">Low</button>
+<button type="button" class="seg" data-set="tearH" data-val="raised">Raised</button>
+<button type="button" class="seg" data-set="tearH" data-val="second">2nd story</button>
+</div>
+<label class="chk"><input type="checkbox" id="tearSame" checked>About the same size as the new deck</label>
+<div id="tearSizeRow" class="grp" style="gap:4px" hidden>
+<label class="row" for="tearA"><span>Old deck size</span><strong id="tearv">190 sq ft</strong></label>
+<input id="tearA" type="range" min="40" max="800" step="10" value="190">
+</div>
+<small>Includes demo, haul-away and disposal. Concrete footings are checked on site.</small>
+</div>
+</div>
+
+<div class="grp">
+<h2>See it at your house</h2>
+<div class="see">
+<label for="photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>3D model on my photo<input type="file" id="photo" accept="image/*" class="vh"></label>
+<button type="button" id="arBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>In your yard (AR)</button>
+</div>
+<a class="tophoto" id="toPhoto" href="/photo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg><span><b>See a new deck on a photo of your yard</b><span>Upload a photo and get a realistic mockup with a price range.</span></span><svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</div>
+
+<div class="est">
+<span class="k">Your estimate</span>
+<span class="v" id="price"></span>
+<span class="s" id="summary"></span>
+<span class="split" id="split" hidden></span>
+<span class="f" id="priceNote">Sample pricing. Planning estimate, not a binding quote. Final price after a free site visit, depending on slope, footings, permits and current material prices.</span>
+</div>
+
+<div class="tryown" id="tryOwn" hidden><span>Builder? See this with your own name and prices.</span><button type="button" id="qsOpen">Try your prices</button></div>
+
+<form id="lead" novalidate>
+<h2>Send this estimate to <span data-brand>Ridgeline Decks</span></h2>
+<label for="nm">Name</label>
+<input id="nm" name="nm" autocomplete="name" aria-describedby="nmErr" required>
+<span class="err" id="nmErr" hidden>Enter your name.</span>
+<label for="ph">Mobile number</label>
+<input id="ph" name="ph" type="tel" autocomplete="tel" placeholder="(503) 555-0123" aria-describedby="phErr" required>
+<span class="err" id="phErr" hidden>Enter a 10-digit US mobile number.</span>
+<label for="zp">ZIP code</label>
+<input id="zp" name="zp" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="97124" aria-describedby="zpErr" required>
+<span class="err" id="zpErr" hidden>Enter a 5-digit ZIP code.</span>
+<button class="cta" type="submit">Send me my quote</button>
+<span class="fine">By sending, you agree to get your estimate and follow-up by text or call from <span data-brand>Ridgeline Decks</span>. Message and data rates may apply. Reply STOP to opt out. This is a demo, so no real builder receives your details.</span>
+</form>
+</div>
+
+<div id="done" class="done" hidden>
+<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--accent)"/><path d="M14 25 L21 32 L34 17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h2 id="thanks" tabindex="-1">Estimate ready.</h2>
+<p>In a live install, <span data-brand>Ridgeline Decks</span> gets this exact spec and calls or texts you directly.</p>
+<div class="sum"><strong id="price2"></strong><span id="summary2" style="color:var(--dim)"></span></div>
+<a class="ghost" href="/lead" id="leadLink">See the lead the builder gets</a>
+<button type="button" class="ghost" id="again">Design another deck</button>
+</div>
+</div>
+</section>
+<div class="vh" role="status" id="sr"></div>
+</main>
+
+<div class="modal" id="arModal" hidden>
+<div role="dialog" aria-modal="true" aria-labelledby="arTitle">
+<h2 id="arTitle">Open this on your iPhone</h2>
+<p>Seeing the deck full size in your yard works in Safari on iPhone and iPad. Open this page there and tap "In your yard" again.</p>
+<code id="arLink"></code>
+<button type="button" class="cta" id="arCopy">Copy link</button>
+<button type="button" class="ghost" id="arClose">Close</button>
+</div>
+</div>
+
+<div class="modal" id="qsModal" hidden>
+<div role="dialog" aria-modal="true" aria-labelledby="qsTitle" class="qs">
+<h2 id="qsTitle">Try it with your prices</h2>
+<p>Takes about 30 seconds. Everything else uses sample prices you can change later.</p>
+<form id="qsForm" novalidate style="gap:12px">
+<div class="row2">
+<label class="f">Business name<input id="qsName" maxlength="60" autocomplete="organization" required></label>
+<label class="f">Color<input type="color" id="qsColor" value="#b8541f"></label>
+</div>
+<label class="f">Business phone (optional)<input id="qsPhone" type="tel" maxlength="30" autocomplete="tel"></label>
+<div class="two head"><span>Installed, per sq ft</span><span>Low</span><span>High</span></div>
+<div class="two"><label for="qs_pt_0">Pressure treated</label><input type="number" inputmode="numeric" min="1" id="qs_pt_0" aria-label="Pressure treated low"><input type="number" inputmode="numeric" min="1" id="qs_pt_1" aria-label="Pressure treated high"></div>
+<div class="two"><label for="qs_cedar_0">Cedar</label><input type="number" inputmode="numeric" min="1" id="qs_cedar_0" aria-label="Cedar low"><input type="number" inputmode="numeric" min="1" id="qs_cedar_1" aria-label="Cedar high"></div>
+<div class="two"><label for="qs_composite_0">Composite</label><input type="number" inputmode="numeric" min="1" id="qs_composite_0" aria-label="Composite low"><input type="number" inputmode="numeric" min="1" id="qs_composite_1" aria-label="Composite high"></div>
+<div class="two"><label for="qs_rail_0">Metal railing, per ft</label><input type="number" inputmode="numeric" min="1" id="qs_rail_0" aria-label="Railing low"><input type="number" inputmode="numeric" min="1" id="qs_rail_1" aria-label="Railing high"></div>
+<div class="two"><label for="qs_tear_0">Tear-down, per sq ft</label><input type="number" inputmode="numeric" min="1" id="qs_tear_0" aria-label="Tear-down low"><input type="number" inputmode="numeric" min="1" id="qs_tear_1" aria-label="Tear-down high"></div>
+<span class="err" id="qsErr" hidden></span>
+<button type="submit" class="cta">See my demo</button>
+<a class="more" href="/setup" id="qsMore">More pricing options</a>
+<button type="button" class="ghost" id="qsClose">Cancel</button>
+</form>
+</div>
+</div>
+
+<footer>
+<span>Demo of an instant 3D quote widget for deck builders. Names and prices are samples.</span>
+<span><a href="/lead">Builder view</a> · <a href="/setup">Builder setup</a> · Built by <a href="https://zerotobuild.dev">Zero To Build</a></span>
+</footer>
+
+<script type="module">
+import * as T from 'three';
+{
+const $ = (id) => document.getElementById(id);
+const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+const CFG = window.DQ.current();
+const params = new URLSearchParams(location.search);
+const EMBED = params.get('embed') === '1';
+
+// ---------- branding ----------
+window.DQ.brand(CFG.color);
+// Branded links show only the builder's name and phone, not the sample site's placeholder menu.
+if (params.get('b')) document.querySelectorAll('[data-demo-nav]').forEach((a) => a.remove());
+window.DQ.groups();
+document.querySelectorAll('[data-brand]').forEach((n) => { n.textContent = CFG.name; });
+document.querySelectorAll('[data-phone]').forEach((n) => {
+  n.textContent = CFG.phone;
+  const d = CFG.phone.replace(/\D/g, '');
+  if (d.length === 10) n.href = 'tel:+1' + d;
+});
+$('sampleTag').hidden = !CFG.sample;
+$('priceNote').textContent = (CFG.sample ? 'Sample pricing. ' : 'Based on ' + CFG.name + ' pricing. ') + 'Planning estimate, not a binding quote. Final price after a free site visit, depending on slope, footings, permits and current material prices.';
+if (EMBED) document.body.classList.add('embed');
+if (matchMedia('(pointer: coarse)').matches) $('tip').textContent = 'Swipe sideways to spin';
+
+// ---------- options ----------
+// Builder quick setup: shown on the sample demo only, never on a builder's branded link.
+const D = window.DQ.DEFAULTS;
+const QS_KEYS = ['pt', 'cedar', 'composite'];
+$('tryOwn').hidden = !CFG.sample || EMBED;
+function qsFill() {
+  QS_KEYS.forEach((k) => { $('qs_' + k + '_0').value = CFG.rates[k][0]; $('qs_' + k + '_1').value = CFG.rates[k][1]; });
+  $('qs_rail_0').value = CFG.rail.aluminum[0]; $('qs_rail_1').value = CFG.rail.aluminum[1];
+  $('qs_tear_0').value = CFG.teardown.rate[0]; $('qs_tear_1').value = CFG.teardown.rate[1];
+  $('qsColor').value = CFG.color;
+}
+function qsRead() {
+  const pair = (id) => [Math.round(+$(id + '_0').value), Math.round(+$(id + '_1').value)];
+  const name = $('qsName').value.trim();
+  const rates = {}; QS_KEYS.forEach((k) => { rates[k] = pair('qs_' + k); });
+  const rail = pair('qs_rail');
+  const tearRate = pair('qs_tear');
+  const bad = [...QS_KEYS.map((k) => rates[k]), rail, tearRate].some(([lo, hi]) => !(lo > 0 && hi >= lo));
+  // other railing styles keep their sample ratio to metal railing
+  const scale = (k) => D.rail[k].map((v, i) => Math.round(v * rail[i] / D.rail.aluminum[i]));
+  const cfg = window.DQ.merge({ ...JSON.parse(JSON.stringify(CFG)), name, phone: $('qsPhone').value.trim() || CFG.phone, color: $('qsColor').value, sample: false, rates, rail: { aluminum: rail, wood: scale('wood'), cable: scale('cable'), glass: scale('glass') }, teardown: { ...CFG.teardown, rate: tearRate } });
+  return { name, bad, cfg };
+}
+// Dialogs: the page behind is made inert, Escape closes, and focus returns to where it was.
+let lastFocus = null, openModal = null;
+function showModal(id, focusEl) {
+  lastFocus = document.activeElement; openModal = id;
+  $(id).hidden = false;
+  for (const el of document.body.children) if (el.id !== id && el.tagName !== 'SCRIPT') el.inert = true;
+  focusEl.focus();
+}
+function hideModal() {
+  if (!openModal) return;
+  $(openModal).hidden = true; openModal = null;
+  for (const el of document.body.children) el.inert = false;
+  if (lastFocus) lastFocus.focus();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideModal(); });
+const qsOpen = () => { qsFill(); $('qsErr').hidden = true; showModal('qsModal', $('qsName')); };
+const qsClose = hideModal;
+$('qsOpen').addEventListener('click', qsOpen);
+$('qsClose').addEventListener('click', qsClose);
+$('qsModal').addEventListener('click', (e) => { if (e.target === $('qsModal')) qsClose(); });
+$('qsMore').addEventListener('click', () => { const { name, cfg } = qsRead(); if (!name) cfg.name = D.name, cfg.sample = true; $('qsMore').href = '/setup?b=' + window.DQ.encode(cfg); });
+$('qsForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const { name, bad, cfg } = qsRead();
+  const err = !name ? 'Add your business name.' : bad ? 'Each price needs a low and a high, with the high at least the low.' : '';
+  $('qsErr').textContent = err; $('qsErr').hidden = !err;
+  if (err) { (!name ? $('qsName') : $('qs_pt_0')).focus(); return; }
+  location.href = '/?b=' + window.DQ.encode(cfg) + '&mine=1';
+});
+
+// "This is your demo" banner right after quick setup
+if (params.get('mine') === '1' && params.get('b') && !EMBED) {
+  const link = location.origin + '/?b=' + window.DQ.q(params.get('b'));
+  $('mine').hidden = false;
+  $('mineLink').textContent = link;
+  $('mineEdit').href = '/setup?b=' + window.DQ.q(params.get('b'));
+  $('mineCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link); $('mineCopy').textContent = 'Copied'; } catch (_) { $('mineCopy').textContent = 'Select the link to copy'; }
+  });
+  history.replaceState(null, '', '/?b=' + window.DQ.q(params.get('b')));
+}
+
+const MATS = {
+  pt: { label: 'Pressure treated', note: 'Budget', colors: [['Natural', 0x9a8762], ['Cedar tone', 0xa2683f], ['Weathered gray', 0x8a8780]] },
+  cedar: { label: 'Cedar', note: 'Warm look', colors: [['Natural', 0xb5693a], ['Honey', 0xc48a4a], ['Chestnut', 0x7e4a2d]] },
+  composite: { label: 'Composite', note: 'Low upkeep', colors: [['Driftwood gray', 0x77706a], ['Walnut', 0x6b4a35], ['Charcoal', 0x45484c], ['Coastal sand', 0xa9987f]] }
+};
+const RAILS = { wood: 'Wood', aluminum: 'Black metal', cable: 'Cable', glass: 'Glass' };
+const SHAPES = { rect: 'Rectangle', l: 'L-shape', two: 'Two-level' };
+const POS = { front: 'front', left: 'left side', right: 'right side' };
+const S = { shape: 'rect', w: 16, d: 12, wing: 8, mat: 'composite', color: 0, raised: true, rail: true, railStyle: 'aluminum', stairs: true, stairPos: 'front', stairW: 4, tear: true, tearH: 'raised', tearSame: true, tearA: 190 };
+
+$('mats').innerHTML = Object.keys(MATS).map((k) =>
+  `<button type="button" class="mat" data-set="mat" data-val="${k}"><i style="background:repeating-linear-gradient(90deg,${hex(MATS[k].colors[0][1])} 0 14px,rgba(0,0,0,.18) 14px 15px)"></i><b>${MATS[k].label}</b><span>${MATS[k].note}</span></button>`
+).join('');
+function drawColors() {
+  $('colors').innerHTML = MATS[S.mat].colors.map(([n, c], i) =>
+    `<button type="button" data-set="color" data-val="${i}" aria-label="${n}" title="${n}" style="background:${hex(c)}"></button>`
+  ).join('') + `<span id="colorName"></span>`;
+}
+drawColors();
+
+// ---------- geometry plan (feet; house wall at z = 0, yard toward +z) ----------
+function plan() {
+  const W = S.w, D = S.d, H = S.raised ? 3 : 1;
+  let rects;
+  if (S.shape === 'l') {
+    const ww = Math.max(6, Math.round(W / 2));
+    rects = [{ x0: -W / 2, x1: W / 2, z0: 0, z1: D, h: H }, { x0: W / 2 - ww, x1: W / 2, z0: D, z1: D + S.wing, h: H }];
+  } else if (S.shape === 'two') {
+    const du = Math.max(5, Math.round(D * 0.5));
+    rects = [{ x0: -W / 2, x1: W / 2, z0: 0, z1: du, h: H }, { x0: -W / 2, x1: W / 2, z0: du, z1: D, h: H / 2 }];
+  } else rects = [{ x0: -W / 2, x1: W / 2, z0: 0, z1: D, h: H }];
+
+  // exposed edges: rect sides that are not against the house or another rect
+  const sub = (ivs, a, b) => ivs.flatMap(([p, q]) => (b <= p || a >= q) ? [[p, q]] : [[p, Math.min(a, q)], [Math.max(b, p), q]].filter(([u, v]) => v - u > 0.05));
+  const edges = [];
+  rects.forEach((r, i) => {
+    const list = [
+      { r, side: 'front', axis: 'x', c: r.z1, a: r.x0, b: r.x1, n: [0, 1] },
+      { r, side: 'left', axis: 'z', c: r.x0, a: r.z0, b: r.z1, n: [-1, 0] },
+      { r, side: 'right', axis: 'z', c: r.x1, a: r.z0, b: r.z1, n: [1, 0] }
+    ];
+    if (r.z0 > 0) list.push({ r, side: 'back', axis: 'x', c: r.z0, a: r.x0, b: r.x1, n: [0, -1] });
+    list.forEach((e) => {
+      let ivs = [[e.a, e.b]];
+      rects.forEach((s, j) => {
+        if (j === i) return;
+        if (e.axis === 'x' && (s.z0 === e.c || s.z1 === e.c)) ivs = sub(ivs, s.x0, s.x1);
+        if (e.axis === 'z' && (s.x0 === e.c || s.x1 === e.c)) ivs = sub(ivs, s.z0, s.z1);
+      });
+      e.ivs = ivs;
+      edges.push(e);
+    });
+  });
+
+  // stairs on the requested side of the front-most / outer-most part
+  let stair = null;
+  if (S.stairs && S.raised) {
+    const maxZ = Math.max(...rects.map((r) => r.z1));
+    let e;
+    if (S.stairPos === 'front') e = edges.find((x) => x.side === 'front' && x.r.z1 === maxZ && x.ivs.length);
+    else {
+      const side = S.stairPos;
+      const cands = edges.filter((x) => x.side === side && x.ivs.length);
+      e = cands.sort((p, q) => q.r.z1 - p.r.z1)[0];
+    }
+    if (e) {
+      const iv = e.ivs.reduce((p, q) => (q[1] - q[0] > p[1] - p[0] ? q : p));
+      const sw = Math.min(S.stairW, iv[1] - iv[0] - 1);
+      if (sw >= 3) {
+        const mid = e.axis === 'x' ? (iv[0] + iv[1]) / 2 : Math.max(iv[0] + sw / 2 + 0.5, iv[1] - sw / 2 - 1);
+        stair = { e, w: sw, mid, h: e.r.h };
+        e.ivs = sub(e.ivs, mid - sw / 2, mid + sw / 2);
+      }
+    }
+  }
+
+  // steps between two levels
+  const steps = [];
+  rects.forEach((r) => rects.forEach((s) => {
+    if (r !== s && r.z1 === s.z0 && r.h > s.h) steps.push({ x0: Math.max(r.x0, s.x0), x1: Math.min(r.x1, s.x1), z: s.z0, h: (r.h + s.h) / 2 });
+  }));
+
+  const area = rects.reduce((t, r) => t + (r.x1 - r.x0) * (r.z1 - r.z0), 0);
+  const railFt = S.rail ? Math.round(edges.reduce((t, e) => t + e.ivs.reduce((u, [p, q]) => u + q - p, 0), 0)) : 0;
+  const maxZ = Math.max(...rects.map((r) => r.z1));
+  return { rects, edges, stair, steps, area, railFt, maxZ };
+}
+
+// ---------- pricing ----------
+function quote(P) {
+  const rate = CFG.rates[S.mat];
+  let lo = P.area * rate[0], hi = P.area * rate[1];
+  P.rects.forEach((r) => { if (r.h > 1.2) { const a = (r.x1 - r.x0) * (r.z1 - r.z0); lo += a * CFG.raised[0]; hi += a * CFG.raised[1]; } });
+  if (S.shape !== 'rect') { const k = 1 + (S.shape === 'l' ? CFG.shape.l : CFG.shape.two) / 100; lo *= k; hi *= k; }
+  if (S.rail) { const rr = CFG.rail[S.railStyle]; lo += P.railFt * rr[0]; hi += P.railFt * rr[1]; }
+  if (P.stair) { const extra = Math.max(0, P.stair.w - 4); lo += CFG.stairs[0] + extra * CFG.stairsPerFt[0]; hi += CFG.stairs[1] + extra * CFG.stairsPerFt[1]; }
+  const bits = [Math.round(P.area) + ' sq ft'];
+  if (S.shape !== 'rect') bits.push(SHAPES[S.shape].toLowerCase());
+  bits.push(MATS[S.mat].colors[S.color][0].toLowerCase() + ' ' + MATS[S.mat].label.toLowerCase());
+  bits.push(S.raised ? 'raised' : 'ground level');
+  if (S.rail) bits.push(RAILS[S.railStyle].toLowerCase() + ' railing');
+  if (P.stair) bits.push(Math.round(P.stair.w) + ' ft stairs, ' + POS[S.stairPos]);
+  // Tear-down of an old deck is its own line, since it can be a big part of the job.
+  let tear = null;
+  if (S.tear) {
+    const area = S.tearSame ? Math.round(P.area) : S.tearA, t = window.DQ.teardown(CFG, area, S.tearH);
+    tear = { key: 'tear', area, height: window.DQ.TEAR_HEIGHTS[S.tearH], lo: t[0], hi: t[1] };
+    bits.push('tear-down of a ' + area + ' sq ft old deck');
+  }
+  // Round each line to $100 first; the total is the sum of the rounded lines.
+  const pr = window.DQ.priceLines([{ key: 'new', lo, hi }, tear]);
+  const nd = pr.items[0], td = pr.items[1] || null;
+  return { text: pr.text, lo: pr.lo, hi: pr.hi, sum: bits.join(' · '), newText: nd.text, newLo: nd.lo, newHi: nd.hi, tear: td };
+}
+
+// ---------- UI ----------
+function ui() {
+  const P = plan();
+  $('wv').textContent = S.w + ' ft';
+  $('dv').textContent = S.d + ' ft';
+  $('wingv').textContent = S.wing + ' ft';
+  $('wingRow').hidden = S.shape !== 'l';
+  $('dims').textContent = (S.shape === 'l' ? S.w + ' × ' + S.d + ' + ' + S.wing + ' ft wing' : S.w + ' × ' + S.d + ' ft') + ' · ' + Math.round(P.area) + ' sq ft';
+  document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(S[b.dataset.set]) === b.dataset.val));
+  $('colorName').textContent = MATS[S.mat].colors[S.color][0];
+  $('railRow').hidden = !S.rail;
+  $('stairsGrp').hidden = !S.raised;
+  $('stairRow').hidden = !S.stairs;
+  $('tearRow').hidden = !S.tear;
+  $('tearSizeRow').hidden = S.tearSame;
+  $('tearv').textContent = S.tearA + ' sq ft';
+  const q = quote(P);
+  $('price').textContent = $('price2').textContent = q.text;
+  $('summary').textContent = $('summary2').textContent = q.sum;
+  $('split').hidden = !q.tear;
+  if (q.tear) $('split').innerHTML = '<span><b>New deck</b><b>' + q.newText + '</b></span><span><b>Tear-down</b><b>' + q.tear.text + '</b></span>';
+  $('cv').setAttribute('aria-label', '3D preview of your deck: ' + q.sum);
+  clearTimeout(ui._sr);
+  ui._sr = setTimeout(() => { $('sr').textContent = 'Estimate ' + q.text + (q.tear ? ', including tear-down' : ''); }, 900);
+  const pill = $('pill');
+  if (pill.textContent !== q.text) {
+    pill.textContent = q.text;
+    pill.classList.add('bump');
+    clearTimeout(pill._t);
+    pill._t = setTimeout(() => pill.classList.remove('bump'), 160);
+  }
+  return P;
+}
+const tried = [S.mat];
+const startedAt = Date.now();
+const change = () => { const P = ui(); rebuild(P); };
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-set]');
+  if (!b) return;
+  const k = b.dataset.set, v = b.dataset.val;
+  S[k] = v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? +v : v;
+  if (k === 'mat') { S.color = 0; drawColors(); if (!tried.includes(v)) tried.push(v); }
+  change();
+});
+[['w', 'w'], ['d', 'd'], ['wing', 'wing']].forEach(([id, k]) => $(id).addEventListener('input', (e) => { S[k] = +e.target.value; change(); }));
+$('rail').addEventListener('change', (e) => { S.rail = e.target.checked; change(); });
+$('stairs').addEventListener('change', (e) => { S.stairs = e.target.checked; change(); });
+$('tear').addEventListener('change', (e) => { S.tear = e.target.checked; change(); });
+$('tearSame').addEventListener('change', (e) => { S.tearSame = e.target.checked; if (!S.tearSame) { S.tearA = Math.round(plan().area / 10) * 10; $('tearA').value = S.tearA; } change(); });
+$('tearA').addEventListener('input', (e) => { S.tearA = +e.target.value; ui(); });
+
+// ---------- form + validation ----------
+const phoneDigits = (v) => { let d = v.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d; };
+const phoneOk = (v) => /^[2-9]\d{2}[2-9]\d{6}$/.test(phoneDigits(v));
+const zipOk = (v) => /^\d{5}$/.test(v.trim());
+function check(input, ok, errId, show) {
+  if (show || ok) { input.setAttribute('aria-invalid', String(!ok)); $(errId).hidden = ok; }
+  return ok;
+}
+const checkPhone = (show) => check($('ph'), phoneOk($('ph').value), 'phErr', show);
+const checkZip = (show) => check($('zp'), zipOk($('zp').value), 'zpErr', show);
+$('ph').addEventListener('input', () => checkPhone(false));
+$('ph').addEventListener('blur', () => {
+  if (!$('ph').value) return;
+  if (checkPhone(true)) { const d = phoneDigits($('ph').value); $('ph').value = `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`; }
+});
+$('zp').addEventListener('input', () => { $('zp').value = $('zp').value.replace(/\D/g, '').slice(0, 5); checkZip(false); });
+$('zp').addEventListener('blur', () => { if ($('zp').value) checkZip(true); });
+
+$('lead').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('nm').value.trim();
+  const okN = name.length > 0, okP = checkPhone(true), okZ = checkZip(true);
+  $('nm').setAttribute('aria-invalid', String(!okN)); $('nmErr').hidden = okN;
+  if (!okN) { $('nm').focus(); return; }
+  if (!okP) { $('ph').focus(); return; }
+  if (!okZ) { $('zp').focus(); return; }
+  const P = plan(), q = quote(P);
+  const lead = {
+    builder: CFG.name, name, zip: $('zp').value.trim(), phone: phoneDigits($('ph').value),
+    price: q.text, shape: SHAPES[S.shape], w: S.w, d: S.d, wing: S.shape === 'l' ? S.wing : 0, area: Math.round(P.area),
+    material: MATS[S.mat].label, color: MATS[S.mat].colors[S.color][0], compared: tried.map((k) => MATS[k].label),
+    height: S.raised ? (S.shape === 'two' ? 'Two levels, 3 ft and 1.5 ft' : 'Raised, 3 ft') : 'Ground level',
+    railFt: P.railFt, railStyle: S.rail ? RAILS[S.railStyle] : '',
+    stairs: P.stair ? { w: Math.round(P.stair.w), pos: POS[S.stairPos] } : null,
+    tear: q.tear ? { area: q.tear.area, height: q.tear.height, price: q.tear.text, lo: q.tear.lo, hi: q.tear.hi } : null,
+    newPrice: q.newText, newLo: q.newLo, newHi: q.newHi, lo: q.lo, hi: q.hi,
+    railOn: S.rail, stairsOn: S.stairs, cfg: params.get('b') || null,
+    seconds: Math.round((Date.now() - startedAt) / 1000), at: Date.now()
+  };
+  try { sessionStorage.setItem('deckLead', JSON.stringify(lead)); } catch (_) {}
+  fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) }).catch(() => {});
+  $('thanks').textContent = `Estimate ready, ${name.split(/\s+/)[0]}.`;
+  $('config').hidden = true; $('done').hidden = false; $('thanks').focus();
+});
+$('again').addEventListener('click', () => {
+  $('lead').reset();
+  ['nm', 'ph', 'zp'].forEach((id) => $(id).removeAttribute('aria-invalid'));
+  $('nmErr').hidden = true; $('phErr').hidden = true; $('zpErr').hidden = true;
+  $('done').hidden = true; $('config').hidden = false; $('nm').focus();
+});
+$('toPhoto').href = '/photo' + (params.get('b') ? '?b=' + window.DQ.q(params.get('b')) : '');
+if (EMBED) $('toPhoto').target = '_blank';
+if (params.get('b')) $('leadLink').href = '/lead?b=' + window.DQ.q(params.get('b'));
+
+// ---------- three.js scene ----------
+const el = $('cv'), viewer = $('viewer');
+const r = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true });
+r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+r.shadowMap.enabled = true;
+r.shadowMap.type = T.PCFSoftShadowMap;
+r.toneMapping = T.ACESFilmicToneMapping;
+const scene = new T.Scene();
+const SKY = new T.Color(0xdfe7ec), FOG = new T.Fog(0xdfe7ec, 70, 160);
+scene.background = SKY; scene.fog = FOG;
+const cam = new T.PerspectiveCamera(38, 1, 0.5, 500);
+scene.add(new T.HemisphereLight(0xffffff, 0x7d9567, 1.3));
+const sun = new T.DirectionalLight(0xfff3e2, 2.4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 100 });
+sun.shadow.bias = -0.0005;
+scene.add(sun, sun.target);
+const ground = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshStandardMaterial({ color: 0x86a463, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+const catcher = new T.Mesh(new T.PlaneGeometry(200, 200), new T.ShadowMaterial({ opacity: 0.35 }));
+catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.01; catcher.receiveShadow = true; catcher.visible = false;
+scene.add(ground, catcher);
+const rig = new T.Group(), house = new T.Group(), deck = new T.Group();
+rig.add(house, deck); scene.add(rig);
+
+const fit = () => {
+  const w = el.clientWidth || 600, h = el.clientHeight || 400;
+  r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+};
+new ResizeObserver(fit).observe(el); fit();
+
+function clear(g) {
+  while (g.children.length) {
+    const c = g.children.pop();
+    c.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  }
+}
+const std = (color, rough = 0.8, extra = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...extra });
+const box = (g, w, h, d, mat, x, y, z) => {
+  const o = new T.Mesh(new T.BoxGeometry(w, h, d), typeof mat === 'number' ? std(mat) : mat.clone());
+  o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o;
+};
+const mtx = new T.Matrix4(), col = new T.Color();
+function instanced(g, geo, mat, list, exportColor) {
+  if (!list.length) return;
+  const im = new T.InstancedMesh(geo, mat, list.length);
+  list.forEach(([x, y, z, c], i) => { mtx.makeTranslation(x, y, z); im.setMatrixAt(i, mtx); if (c !== undefined) { col.setHex(c); im.setColorAt(i, col); } });
+  im.castShadow = im.receiveShadow = true;
+  im.userData.exportMat = std(exportColor ?? mat.color.getHex(), mat.roughness, { transparent: mat.transparent, opacity: mat.opacity });
+  g.add(im);
+}
+
+let curP = null;
+function rebuild(P) {
+  curP = P;
+  const m = MATS[S.mat], boardC = m.colors[S.color][1];
+  const fasciaC = new T.Color(boardC).multiplyScalar(0.82).getHex();
+  const totalW = Math.max(...P.rects.map((q) => q.x1)) - Math.min(...P.rects.map((q) => q.x0));
+  const H = P.rects[0].h;
+  clear(deck); clear(house);
+
+  // house
+  const hw = totalW + 18;
+  box(house, hw, 11, 1, std(0xe3ded6, 0.95), 0, 5.5, -0.5);
+  box(house, hw + 1, 0.4, 1.6, std(0x3b4148), 0, 11.1, -0.3);
+  const sid = [];
+  for (let y = 1; y < 11; y += 0.55) sid.push([0, y, 0.02]);
+  instanced(house, new T.BoxGeometry(hw, 0.05, 0.06), std(0xcfc9bf, 1), sid);
+  box(house, 3.2, 7, 0.2, std(0x2f3a44, 0.6), 0, H + 3.5, 0.05);
+  box(house, 5, 4, 0.2, std(0x9fb3c2, 0.2), -totalW / 2 - 3, H + 4.5, 0.05);
+  box(house, 5, 4, 0.2, std(0x9fb3c2, 0.2), totalW / 2 + 3, H + 4.5, 0.05);
+
+  // each deck section: framing, boards, fascia
+  const pitch = 0.48;
+  P.rects.forEach((q) => {
+    const W = q.x1 - q.x0, D = q.z1 - q.z0, cx = (q.x0 + q.x1) / 2;
+    if (q.h > 1.2) {
+      box(deck, W - 0.4, 0.7, 0.3, std(0x6e5d45), cx, q.h - 1.25, q.z1 - 1);
+      const n = Math.max(2, Math.ceil(W / 7) + 1);
+      for (let i = 0; i < n; i++) box(deck, 0.4, q.h - 1.2, 0.4, std(0x6e5d45), q.x0 + 0.4 + (W - 0.8) * i / (n - 1), (q.h - 1.2) / 2, q.z1 - 1);
+    }
+    const boards = [];
+    const count = Math.max(1, Math.floor(D / pitch));
+    for (let i = 0; i < count; i++) {
+      const v = ((Math.sin((i + q.z0 * 3) * 12.9898) * 43758.5453) % 1) * 0.05;
+      boards.push([cx, q.h, q.z0 + pitch * (i + 0.5), new T.Color(boardC).offsetHSL(0, 0, v).getHex()]);
+    }
+    instanced(deck, new T.BoxGeometry(W, 0.1, 0.45), std(0xffffff, 0.75), boards, boardC);
+    const f = std(fasciaC, 0.85);
+    box(deck, W, 0.9, 0.12, f, cx, q.h - 0.5, q.z1);
+    box(deck, 0.12, 0.9, D, f, q.x0, q.h - 0.5, (q.z0 + q.z1) / 2);
+    box(deck, 0.12, 0.9, D, f, q.x1, q.h - 0.5, (q.z0 + q.z1) / 2);
+  });
+
+  // step between levels
+  P.steps.forEach((s) => box(deck, s.x1 - s.x0, s.h, 1, std(boardC, 0.8), (s.x0 + s.x1) / 2, s.h / 2, s.z + 0.5));
+
+  // railings
+  if (S.rail) {
+    const style = S.railStyle;
+    const postC = style === 'wood' ? fasciaC : 0x26282b;
+    const postM = std(postC, 0.5, style === 'wood' ? {} : { metalness: 0.4 });
+    const infill = [], cables = [], glass = [];
+    P.edges.forEach((e) => e.ivs.forEach(([a, b]) => {
+      const len = b - a, h = e.r.h, top = h + 3;
+      if (len < 0.4) return;
+      const along = e.axis === 'x';
+      const pt = (t) => along ? [t, e.c] : [e.c, t];
+      const [mx, mz] = pt((a + b) / 2);
+      box(deck, along ? len : 0.3, 0.14, along ? 0.3 : len, postM, mx, top, mz);
+      if (style !== 'glass') box(deck, along ? len : 0.14, 0.14, along ? 0.14 : len, postM, mx, h + 0.35, mz);
+      const posts = Math.max(1, Math.ceil(len / 6));
+      for (let i = 0; i <= posts; i++) { const [x, z] = pt(a + len * i / posts); box(deck, 0.3, 3, 0.3, postM, x, h + 1.5, z); }
+      if (style === 'wood' || style === 'aluminum') {
+        const sp = style === 'wood' ? 0.42 : 0.36, nb = Math.floor(len / sp);
+        for (let i = 1; i < nb; i++) { const [x, z] = pt(a + len * i / nb); infill.push([x, h + 1.65, z]); }
+      } else if (style === 'cable') {
+        for (let k = 0; k < 9; k++) { cables.push({ x: mx, z: mz, y: h + 0.55 + k * 0.28, len, along }); }
+      } else {
+        for (let i = 0; i < posts; i++) { const [x, z] = pt(a + len * (i + 0.5) / posts); glass.push({ x, z, y: h + 1.5, len: len / posts - 0.4, along }); }
+      }
+    }));
+    if (infill.length) {
+      const t = S.railStyle === 'wood' ? 0.12 : 0.06;
+      instanced(deck, new T.BoxGeometry(t, 2.6, t), std(postC, 0.5), infill);
+    }
+    const steel = std(0xc3c8cd, 0.3, { metalness: 0.8 });
+    cables.forEach((c) => box(deck, c.along ? c.len : 0.03, 0.03, c.along ? 0.03 : c.len, steel, c.x, c.y, c.z));
+    const glassM = std(0xcfe8ef, 0.05, { transparent: true, opacity: 0.28 });
+    glass.forEach((g) => { const o = box(deck, g.along ? g.len : 0.05, 2.5, g.along ? 0.05 : g.len, glassM, g.x, g.y, g.z); o.castShadow = false; });
+  }
+
+  // stairs
+  if (P.stair) {
+    const st = P.stair, e = st.e, n = Math.max(2, Math.ceil(st.h / 0.6)), rise = st.h / n, run = 0.95;
+    const [nx, nz] = e.n;
+    for (let i = 0; i < n - 1; i++) {
+      const y = st.h - (i + 1) * rise, off = 0.5 + i * run;
+      const x = e.axis === 'x' ? st.mid : e.c + nx * off;
+      const z = e.axis === 'x' ? e.c + nz * off : st.mid;
+      box(deck, e.axis === 'x' ? st.w : run, y, e.axis === 'x' ? run : st.w, std(boardC, 0.8), x, y / 2, z);
+    }
+  }
+  anim = 0;
+}
+
+// ---------- camera: orbit (front arc) or photo placement ----------
+const ARC = 40 * Math.PI / 180, LIMIT = 75 * Math.PI / 180;
+let theta = 0.5, phi = 0.5, drag = null, idle = 0, anim = 1, osc = Math.asin(0.5 / ARC);
+let photoMode = false;
+const plane = new T.Plane(new T.Vector3(0, 1, 0), 0), ray = new T.Raycaster(), hit = new T.Vector3(), ndc = new T.Vector2();
+const groundPoint = (e) => {
+  const b = el.getBoundingClientRect();
+  ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  return ray.ray.intersectPlane(plane, hit) ? hit.clone() : null;
+};
+// Mouse drags orbit freely. Touch drags orbit only when mostly horizontal, so vertical swipes scroll the page.
+el.addEventListener('pointerdown', (e) => {
+  if (photoMode) {
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    const p = groundPoint(e); drag = p ? { off: rig.position.clone().sub(p) } : null;
+    return;
+  }
+  if (e.pointerType === 'mouse') {
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    el.style.cursor = 'grabbing';
+    drag = { x: e.clientX, y: e.clientY, mode: 'orbit', touch: false };
+  } else {
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mode: null, touch: true, id: e.pointerId };
+  }
+});
+el.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (photoMode) { if (drag.off) { const p = groundPoint(e); if (p) rig.position.set(p.x + drag.off.x, 0, p.z + drag.off.z); } return; }
+  if (drag.touch && !drag.mode) {
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (Math.hypot(dx, dy) < 8) return;
+    if (Math.abs(dx) > Math.abs(dy) * 1.2) { drag.mode = 'orbit'; try { el.setPointerCapture(drag.id); } catch (_) {} }
+    else { drag = null; return; }
+  }
+  theta = Math.min(LIMIT, Math.max(-LIMIT, theta - (e.clientX - drag.x) * 0.008));
+  if (!drag.touch) phi = Math.min(1.25, Math.max(0.15, phi + (e.clientY - drag.y) * 0.006));
+  drag.x = e.clientX; drag.y = e.clientY; idle = 0;
+});
+const end = () => {
+  drag = null; el.style.cursor = 'grab';
+  osc = Math.asin(Math.min(1, Math.max(-1, theta / ARC)));
+  if (photoMode) { $('pX').value = rig.position.x; $('pZ').value = rig.position.z; }
+};
+// Buttons do everything dragging does (WCAG 2.5.7), and rotation can be paused (2.2.2).
+let spin = true;
+const turn = (d) => { theta = Math.min(LIMIT, Math.max(-LIMIT, theta + d)); osc = Math.asin(Math.min(1, Math.max(-1, theta / ARC))); idle = 0; };
+$('rotL').addEventListener('click', () => turn(-0.35));
+$('rotR').addEventListener('click', () => turn(0.35));
+const TILTS = [0.5, 0.95, 0.22];
+$('tiltB').addEventListener('click', () => { phi = TILTS[(TILTS.findIndex((t) => Math.abs(t - phi) < 0.01) + 1) % TILTS.length]; idle = 0; });
+$('spinB').addEventListener('click', () => {
+  spin = !spin;
+  $('spinB').setAttribute('aria-pressed', String(!spin));
+  $('spinB').setAttribute('aria-label', spin ? 'Pause rotation' : 'Resume rotation');
+  $('spinIco').innerHTML = spin ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>' : '<path d="M7 5l12 7-12 7z"/>';
+});
+el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+
+// ---------- yard photo mode ----------
+let photoURL = null;
+function setPhoto(on) {
+  photoMode = on;
+  viewer.classList.toggle('photo', on);
+  viewer.style.backgroundImage = on && photoURL ? `url("${photoURL}")` : '';
+  scene.background = on ? null : SKY;
+  scene.fog = on ? null : FOG;
+  ground.visible = !on; catcher.visible = on; house.visible = !on;
+  $('photobar').hidden = !on;
+  $('tip').hidden = on; $('vctl').hidden = on;
+  if (on) {
+    rig.position.set(0, 0, -(curP ? curP.maxZ : S.d) / 2);
+    $('pX').value = 0; $('pZ').value = rig.position.z;
+    rig.rotation.y = (+$('pTurn').value) * Math.PI / 180;
+    rig.scale.setScalar(+$('pSize').value);
+  } else {
+    rig.position.set(0, 0, 0); rig.rotation.y = 0; rig.scale.setScalar(1);
+  }
+}
+$('photo').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (photoURL) URL.revokeObjectURL(photoURL);
+  photoURL = URL.createObjectURL(f);
+  setPhoto(true);
+  viewer.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  e.target.value = '';
+});
+$('pSize').addEventListener('input', (e) => rig.scale.setScalar(+e.target.value));
+$('pTurn').addEventListener('input', (e) => { rig.rotation.y = (+e.target.value) * Math.PI / 180; });
+$('pX').addEventListener('input', (e) => { rig.position.x = +e.target.value; });
+$('pZ').addEventListener('input', (e) => { rig.position.z = +e.target.value; });
+$('pExit').addEventListener('click', () => { setPhoto(false); $('photo').focus(); });
+
+// ---------- AR (iPhone / iPad Quick Look) ----------
+const arSupported = (() => { const a = document.createElement('a'); return !!(a.relList && a.relList.supports && a.relList.supports('ar')); })();
+async function openAR() {
+  if (EMBED) { window.open(location.origin + '/' + (params.get('b') ? '?b=' + window.DQ.q(params.get('b')) : ''), '_blank', 'noopener'); return; }
+  if (!arSupported) { $('arLink').textContent = location.href.split('#')[0]; showModal('arModal', $('arClose')); return; }
+  const btn = $('arBtn'), label = btn.lastChild.textContent;
+  btn.lastChild.textContent = 'Preparing…'; btn.disabled = true;
+  try {
+    const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js');
+    const root = new T.Group(), g = new T.Group();
+    deck.children.forEach((o) => {
+      if (o.isInstancedMesh) {
+        const mm = new T.Matrix4();
+        for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mm); const c = new T.Mesh(o.geometry, o.userData.exportMat || o.material); c.applyMatrix4(mm); g.add(c); }
+      } else if (o.isMesh) { const c = new T.Mesh(o.geometry, o.material); c.position.copy(o.position); g.add(c); }
+    });
+    g.position.set(0, 0, -(curP ? curP.maxZ : S.d) / 2);
+    root.add(g); root.scale.setScalar(0.3048);
+    root.updateMatrixWorld(true);
+    const exp = new USDZExporter();
+    const data = exp.parseAsync ? await exp.parseAsync(root) : await new Promise((res, rej) => exp.parse(root, res, rej));
+    const url = URL.createObjectURL(new Blob([data], { type: 'model/vnd.usdz+zip' }));
+    const a = document.createElement('a');
+    a.rel = 'ar'; a.href = url;
+    a.appendChild(document.createElement('img'));
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (err) {
+    console.error(err);
+    alert('Sorry, the AR view could not be prepared on this device.');
+  } finally { btn.lastChild.textContent = label; btn.disabled = false; }
+}
+$('arBtn').addEventListener('click', openAR);
+$('arClose').addEventListener('click', hideModal);
+$('arModal').addEventListener('click', (e) => { if (e.target === $('arModal')) hideModal(); });
+$('arCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('arLink').textContent); $('arCopy').textContent = 'Copied'; } catch (_) { $('arCopy').textContent = 'Copy failed, select the link above'; }
+});
+
+// ---------- render loop ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let last = performance.now();
+r.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  idle += dt;
+  if (anim < 1) anim = reduce.matches ? 1 : Math.min(1, anim + dt * 3.2);
+  deck.position.y = Math.pow(1 - anim, 3) * 1.2;
+  const P = curP, ext = P ? Math.max(S.w, P.maxZ) : 16;
+  if (photoMode) {
+    const tilt = (+$('pTilt').value) * Math.PI / 180, R = 46;
+    cam.position.set(0, Math.sin(tilt) * R, Math.cos(tilt) * R);
+    cam.lookAt(0, 0, 0);
+  } else {
+    if (spin && !drag && !reduce.matches && idle > 2.5) {
+      osc += dt * 0.22;
+      theta += (ARC * Math.sin(osc) - theta) * Math.min(1, dt * 1.5);
+    }
+    const rad = (ext * 1.45 + 12) * Math.max(1, 1.15 / cam.aspect), ty = S.raised ? 2 : 0.6, zc = (P ? P.maxZ : S.d) / 2;
+    cam.position.set(Math.sin(theta) * Math.cos(phi) * rad, ty + Math.sin(phi) * rad, zc + Math.cos(theta) * Math.cos(phi) * rad);
+    cam.lookAt(0, ty, zc);
+  }
+  sun.position.set(rig.position.x + 18, 30, rig.position.z + 22);
+  sun.target.position.copy(rig.position);
+  r.render(scene, cam);
+});
+
+// embed: tell the parent page how tall we are
+if (EMBED && window.parent !== window) {
+  const post = () => window.parent.postMessage({ type: 'deckquote:height', height: document.documentElement.scrollHeight }, '*');
+  new ResizeObserver(post).observe(document.body); post();
+}
+
+change();
+}
+</script>
+</body>
+</html>
