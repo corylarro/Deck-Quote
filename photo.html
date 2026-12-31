@@ -98,6 +98,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2f6f
 .sw button{position:relative}
 .sw button[aria-pressed=true]::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translate(-50%,-70%) rotate(-45deg);filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
 a:hover{color:var(--accent)}
+body.embed header,body.embed .hero,body.embed footer{display:none}
+body.embed .cols{padding-top:4px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -258,6 +260,8 @@ const CFG = window.DQ.current();
 const params = new URLSearchParams(location.search);
 const B = params.get('b');
 window.DQ.brand(CFG.color);
+const EMBED = params.get('embed') === '1';
+if (EMBED) document.body.classList.add('embed');
 window.DQ.groups();
 document.querySelectorAll('[data-brand]').forEach((n) => { n.textContent = CFG.name; });
 $('sampleTag').hidden = !CFG.sample;
@@ -479,6 +483,11 @@ $('lead').addEventListener('submit', async (e) => {
 });
 
 ui();
+}
+// embed: tell the parent page how tall we are
+if (EMBED && window.parent !== window) {
+  const post = () => window.parent.postMessage({ type: 'deckquote:height', height: document.documentElement.scrollHeight }, '*');
+  new ResizeObserver(post).observe(document.body); post();
 }
 </script>
 </body>

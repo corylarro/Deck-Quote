@@ -41,6 +41,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:12px;top:-80px;z-index:20;background:#fff;color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:600}
 .skip:focus{top:12px}
+.tool-h{margin:14px 0 0;font:700 17px Inter,system-ui,sans-serif;padding-top:12px;border-top:1px solid #e3e6e9}
+.tool-h:first-of-type{border-top:0;padding-top:0}
 </style>
 </head>
 <body>
@@ -91,15 +93,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 
 <section class="card out" aria-labelledby="outTitle">
 <h2 id="outTitle">Your widget</h2>
-<div class="btns"><a class="btn primary" id="preview" href="/" target="_blank" rel="noopener">Open preview</a></div>
-<div class="f">Share link
+<p class="note">You get two tools with the same branding and prices. Share either one, or use both.</p>
+<h3 class="tool-h">3D designer</h3>
+<p class="note">Homeowners design a deck in 3D and get a price range.</p>
+<div class="btns"><a class="btn primary" id="preview" href="/" target="_blank" rel="noopener">Open 3D designer</a></div>
+<div class="f">3D designer share link
 <code id="link"></code>
 </div>
-<div class="btns"><button type="button" data-copy="link">Copy link</button></div>
-<div class="f">Website embed, paste where the widget should appear
-<textarea id="embed" rows="4" readonly aria-label="Embed code"></textarea>
+<div class="btns"><button type="button" data-copy="link">Copy 3D designer link</button></div>
+<div class="f">3D designer website embed
+<textarea id="embed" rows="4" readonly aria-label="3D designer embed code"></textarea>
 </div>
-<div class="btns"><button type="button" data-copy="embed">Copy embed code</button></div>
+<div class="btns"><button type="button" data-copy="embed">Copy 3D designer embed</button></div>
+<h3 class="tool-h">Photo mockup</h3>
+<p class="note">Homeowners upload a photo of their yard or old deck and get a mockup with a price range.</p>
+<div class="btns"><a class="btn primary" id="previewPhoto" href="/photo" target="_blank" rel="noopener">Open photo mockup</a></div>
+<div class="f">Photo mockup share link
+<code id="linkPhoto"></code>
+</div>
+<div class="btns"><button type="button" data-copy="linkPhoto">Copy photo mockup link</button></div>
+<div class="f">Photo mockup website embed
+<textarea id="embedPhoto" rows="4" readonly aria-label="Photo mockup embed code"></textarea>
+</div>
+<div class="btns"><button type="button" data-copy="embedPhoto">Copy photo mockup embed</button></div>
 <span class="vh" role="status" id="copied"></span>
 <p class="note">Your settings live in the link and the snippet, so nothing is stored on a server. In this demo, submitted leads go to the Zero To Build inbox. Live accounts send them straight to your phone and email.</p>
 </section>
@@ -159,6 +175,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     $('link').textContent = link;
     $('preview').href = link;
     $('embed').value = `<div id="deck-quote"></div>\n<script src="${location.origin}/embed.js" data-config="${enc}" async><\/script>`;
+    const photoLink = location.origin + '/photo?b=' + enc;
+    $('linkPhoto').textContent = photoLink;
+    $('previewPhoto').href = photoLink;
+    $('embedPhoto').value = `<div id="deck-photo"></div>\n<script src="${location.origin}/embed.js" data-config="${enc}" data-page="photo" data-target="deck-photo" async><\/script>`;
     window.DQ.brand(cfg.color);
     history.replaceState(null, '', '/setup?b=' + enc);
   }
