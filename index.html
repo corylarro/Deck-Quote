@@ -71,6 +71,12 @@ input[type=range]{accent-color:var(--accent);width:100%;height:32px;margin:0}
 .sub small{font-size:13px;color:var(--mute)}
 .see{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .see label,.see button{min-height:56px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:600 14px/1.25 Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;padding:6px 10px}
+.tophoto{display:flex;align-items:center;gap:12px;margin-top:10px;min-height:64px;padding:12px 14px;border-radius:12px;background:var(--accent);color:#fff;text-decoration:none}
+.tophoto:hover{color:#fff;text-decoration:none;filter:brightness(1.08)}
+.tophoto b{display:block;font:700 16px/1.25 Inter,system-ui,sans-serif}
+.tophoto span{display:block;font-size:13px;line-height:1.35;opacity:.92}
+.tophoto svg{flex:none}
+.tophoto .go{margin-left:auto}
 .see label:focus-within{outline:3px solid #2f6fdb;outline-offset:2px}
 .est{background:var(--ink);color:#fff;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
 .est .k{font-size:13px;color:#b7bec6}
@@ -259,9 +265,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2f6f
 <div class="grp">
 <h2>See it at your house</h2>
 <div class="see">
-<label for="photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>On a yard photo<input type="file" id="photo" accept="image/*" class="vh"></label>
+<label for="photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>3D model on my photo<input type="file" id="photo" accept="image/*" class="vh"></label>
 <button type="button" id="arBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>In your yard (AR)</button>
 </div>
+<a class="tophoto" id="toPhoto" href="/photo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg><span><b>See a new deck on a photo of your yard</b><span>Upload a photo and get a realistic mockup with a price range.</span></span><svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
 </div>
 
 <div class="est">
@@ -642,6 +649,8 @@ $('again').addEventListener('click', () => {
   $('nmErr').hidden = true; $('phErr').hidden = true; $('zpErr').hidden = true;
   $('done').hidden = true; $('config').hidden = false; $('nm').focus();
 });
+$('toPhoto').href = '/photo' + (params.get('b') ? '?b=' + encodeURIComponent(params.get('b')) : '');
+if (EMBED) $('toPhoto').target = '_blank';
 if (params.get('b')) $('leadLink').href = '/lead?b=' + encodeURIComponent(params.get('b'));
 
 // ---------- three.js scene ----------
