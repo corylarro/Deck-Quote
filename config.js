@@ -33,7 +33,7 @@
     if (!raw || typeof raw !== 'object') return c;
     if (typeof raw.name === 'string' && raw.name.trim()) c.name = raw.name.trim().slice(0, 60);
     if (typeof raw.phone === 'string') c.phone = formatPhone(raw.phone.trim().slice(0, 30));
-    if (typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color)) c.color = raw.color;
+    if (typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color)) c.color = raw.color.toLowerCase();
     if (typeof raw.sample === 'boolean') c.sample = raw.sample;
     for (const k of Object.keys(c.rates)) c.rates[k] = pair(raw.rates && raw.rates[k], c.rates[k]);
     c.raised = pair(raw.raised, c.raised);
@@ -45,15 +45,56 @@
     return c;
   }
 
+  // Share links. New links use a short format: only the fields that differ from the defaults,
+  // with one-letter keys, e.g. ".nAcme+Decks_p5035550100_c2a6fdb_s0_C70-95". Old base64 links still decode.
+  const PAIRS = { A: 'rates.pt', B: 'rates.cedar', C: 'rates.composite', D: 'raised', E: 'rail.wood', F: 'rail.aluminum',
+    G: 'rail.cable', H: 'rail.glass', I: 'stairs', J: 'stairsPerFt', K: 'teardown.rate', L: 'teardown.min', M: 'teardown.raised', N: 'teardown.second' };
+  const SINGLES = { l: 'shape.l', t: 'shape.two' };
+  const at = (o, path) => path.split('.').reduce((v, k) => v[k], o);
+  const put = (o, path, v) => { const ks = path.split('.'), last = ks.pop(); ks.reduce((x, k) => (x[k] = x[k] || {}), o)[last] = v; };
+  // Letters, digits and spaces stay as they are; every other byte becomes ~XX, so the separators stay free.
+  function escText(t) {
+    let out = '';
+    new TextEncoder().encode(t).forEach((b) => { const ch = String.fromCharCode(b); out += /[A-Za-z0-9 ]/.test(ch) ? ch : '~' + b.toString(16).padStart(2, '0'); });
+    return out;
+  }
+  function unescText(t) {
+    const bytes = [];
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] === '~') { bytes.push(parseInt(t.substr(i + 1, 2), 16)); i += 2; } else bytes.push(t.charCodeAt(i));
+    }
+    return new TextDecoder().decode(new Uint8Array(bytes));
+  }
+
   function encode(cfg) {
-    const bytes = new TextEncoder().encode(JSON.stringify(cfg));
-    let s = '';
-    bytes.forEach((b) => { s += String.fromCharCode(b); });
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const c = merge(cfg), D = DEFAULTS, f = [];
+    if (c.name !== D.name) f.push('n' + escText(c.name));
+    if (c.phone !== D.phone) { const d = c.phone.replace(/\D/g, ''); f.push('p' + (d.length === 10 && formatPhone(d) === c.phone ? d : escText(c.phone))); }
+    if (c.color.toLowerCase() !== D.color) f.push('c' + c.color.slice(1).toLowerCase());
+    if (c.sample !== D.sample) f.push('s' + (c.sample ? 1 : 0));
+    for (const [k, path] of Object.entries(PAIRS)) { const v = at(c, path), d = at(D, path); if (v[0] !== d[0] || v[1] !== d[1]) f.push(k + v[0] + '-' + v[1]); }
+    for (const [k, path] of Object.entries(SINGLES)) { const v = at(c, path); if (v !== at(D, path)) f.push(k + v); }
+    return ('.' + f.join('_')).replace(/ /g, '+');
+  }
+
+  function decodeShort(str) {
+    const raw = {};
+    str.slice(1).replace(/\+/g, ' ').split('_').forEach((field) => {
+      const k = field[0], v = field.slice(1);
+      if (!k) return;
+      if (k === 'n') raw.name = unescText(v);
+      else if (k === 'p') raw.phone = unescText(v);
+      else if (k === 'c') raw.color = '#' + v;
+      else if (k === 's') raw.sample = v === '1';
+      else if (PAIRS[k]) put(raw, PAIRS[k], v.split('-').map(Number));
+      else if (SINGLES[k]) put(raw, SINGLES[k], +v);
+    });
+    return merge(raw);
   }
 
   function decode(str) {
     try {
+      if (str[0] === '.') return decodeShort(str);
       const b = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
       const bytes = Uint8Array.from(b, (ch) => ch.charCodeAt(0));
       return merge(JSON.parse(new TextDecoder().decode(bytes)));
@@ -61,6 +102,8 @@
       return merge(null);
     }
   }
+  // A ?b= value as read from the URL, made safe to put back into a link (spaces as +).
+  const q = (b) => encodeURIComponent(b).replace(/%20/g, '+');
 
   // Branding comes only from the link being viewed (?b=...), never from storage,
   // so one builder's setup can't carry over to the plain demo.
@@ -134,5 +177,5 @@
     });
   }
 
-  window.DQ = { DEFAULTS, merge, encode, decode, current, formatPhone, teardown, TEAR_HEIGHTS, accent, accentDark, brand, money, range, priceLines, parseRange, groups };
+  window.DQ = { DEFAULTS, merge, encode, decode, q, current, formatPhone, teardown, TEAR_HEIGHTS, accent, accentDark, brand, money, range, priceLines, parseRange, groups };
 })();

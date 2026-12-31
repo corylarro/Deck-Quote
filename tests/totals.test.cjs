@@ -26,3 +26,15 @@ for (let i = 0; i < 5000; i++) {
   assert.strictEqual(total[1], shown.reduce((t, s) => t + s[1], 0));
 }
 console.log('totals ok: 5001 cases');
+
+// Share links: short format round-trips, and old long base64 links still decode.
+const cfg = DQ.merge({ name: 'Ridge & Co_.', phone: '503 555 1234', color: '#2A6FDB', sample: false,
+  rates: { pt: [40, 55], cedar: [55, 75], composite: [70, 95] }, rail: { aluminum: [80, 120] }, teardown: { rate: [6, 14] } });
+const short = DQ.encode(cfg);
+assert.ok(short.length < 120, 'short link token is ' + short.length + ' chars');
+assert.deepStrictEqual(DQ.decode(short), cfg);
+assert.deepStrictEqual(DQ.decode(short.replace(/\+/g, ' ')), cfg);
+const legacy = Buffer.from(JSON.stringify(cfg)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+assert.ok(legacy.length > 400);
+assert.deepStrictEqual(DQ.decode(legacy), cfg);
+console.log('links ok: short ' + short.length + ' chars vs legacy ' + legacy.length);

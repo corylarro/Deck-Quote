@@ -266,7 +266,7 @@ window.DQ.groups();
 document.querySelectorAll('[data-brand]').forEach((n) => { n.textContent = CFG.name; });
 $('sampleTag').hidden = !CFG.sample;
 $('priceNote').textContent = (CFG.sample ? 'Sample pricing. ' : 'Based on ' + CFG.name + ' pricing. ') + 'Planning estimate, not a binding quote. Final price after a free site visit, depending on slope, footings, permits and current material prices.';
-if (B) { $('to3d').href = '/?b=' + encodeURIComponent(B); $('leadLink').href = '/lead?b=' + encodeURIComponent(B); }
+if (B) { $('to3d').href = '/?b=' + window.DQ.q(B); $('leadLink').href = '/lead?b=' + window.DQ.q(B); }
 
 const MATS = {
   pt: { label: 'Pressure treated', colors: [['Natural', 0x9a8762], ['Cedar tone', 0xa2683f], ['Weathered gray', 0x8a8780]] },

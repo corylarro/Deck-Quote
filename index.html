@@ -429,14 +429,14 @@ $('qsForm').addEventListener('submit', (e) => {
 
 // "This is your demo" banner right after quick setup
 if (params.get('mine') === '1' && params.get('b') && !EMBED) {
-  const link = location.origin + '/?b=' + params.get('b');
+  const link = location.origin + '/?b=' + window.DQ.q(params.get('b'));
   $('mine').hidden = false;
   $('mineLink').textContent = link;
-  $('mineEdit').href = '/setup?b=' + encodeURIComponent(params.get('b'));
+  $('mineEdit').href = '/setup?b=' + window.DQ.q(params.get('b'));
   $('mineCopy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(link); $('mineCopy').textContent = 'Copied'; } catch (_) { $('mineCopy').textContent = 'Select the link to copy'; }
   });
-  history.replaceState(null, '', '/?b=' + params.get('b'));
+  history.replaceState(null, '', '/?b=' + window.DQ.q(params.get('b')));
 }
 
 const MATS = {
@@ -656,9 +656,9 @@ $('again').addEventListener('click', () => {
   $('nmErr').hidden = true; $('phErr').hidden = true; $('zpErr').hidden = true;
   $('done').hidden = true; $('config').hidden = false; $('nm').focus();
 });
-$('toPhoto').href = '/photo' + (params.get('b') ? '?b=' + encodeURIComponent(params.get('b')) : '');
+$('toPhoto').href = '/photo' + (params.get('b') ? '?b=' + window.DQ.q(params.get('b')) : '');
 if (EMBED) $('toPhoto').target = '_blank';
-if (params.get('b')) $('leadLink').href = '/lead?b=' + encodeURIComponent(params.get('b'));
+if (params.get('b')) $('leadLink').href = '/lead?b=' + window.DQ.q(params.get('b'));
 
 // ---------- three.js scene ----------
 const el = $('cv'), viewer = $('viewer');
@@ -904,7 +904,7 @@ $('pExit').addEventListener('click', () => { setPhoto(false); $('photo').focus()
 // ---------- AR (iPhone / iPad Quick Look) ----------
 const arSupported = (() => { const a = document.createElement('a'); return !!(a.relList && a.relList.supports && a.relList.supports('ar')); })();
 async function openAR() {
-  if (EMBED) { window.open(location.origin + '/' + (params.get('b') ? '?b=' + encodeURIComponent(params.get('b')) : ''), '_blank', 'noopener'); return; }
+  if (EMBED) { window.open(location.origin + '/' + (params.get('b') ? '?b=' + window.DQ.q(params.get('b')) : ''), '_blank', 'noopener'); return; }
   if (!arSupported) { $('arLink').textContent = location.href.split('#')[0]; showModal('arModal', $('arClose')); return; }
   const btn = $('arBtn'), label = btn.lastChild.textContent;
   btn.lastChild.textContent = 'Preparing…'; btn.disabled = true;

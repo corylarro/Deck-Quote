@@ -84,7 +84,7 @@ a:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
   const cfg = b ? window.DQ.decode(b) : L && L.cfg ? window.DQ.decode(L.cfg) : window.DQ.merge(null);
   window.DQ.brand(cfg.color);
   $('brand').textContent = cfg.name;
-  if (b) $('back').href = '/?b=' + encodeURIComponent(b);
+  if (b) $('back').href = '/?b=' + window.DQ.q(b);
   const smsLink = (digits, body) => 'sms:+1' + digits + '?&body=' + encodeURIComponent(body);
   const bookMsg = (first, size, material) => 'Hi ' + first + ', this is ' + cfg.name + '. Saw the ' + size + ' ' + material.toLowerCase() + ' deck you priced out on our site. Want to set up a quick 15-minute site visit this week?';
   $('book').href = smsLink('5035550187', bookMsg('Jordan', '16 × 12', 'Composite'));
