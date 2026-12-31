@@ -26,6 +26,7 @@ h1{margin:0;font:800 28px/1.05 Archivo,Inter,sans-serif}
 .rows{background:#fff;border-radius:16px;padding:4px 18px}
 .rows div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eceef0;font-size:15px}
 .rows div:last-child{border-bottom:0}
+.line{display:block}.line b{font-weight:600;white-space:nowrap}
 .rows span{color:#5b6169;flex:none;white-space:nowrap}.rows strong{text-align:right;min-width:0}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}
 .btn{min-height:52px;border-radius:12px;background:#fff;border:2px solid #17191c;color:#17191c;font-weight:600;font-size:16px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -121,9 +122,10 @@ a:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
       // The quoted total is always the sum of the line items shown, even for leads saved before this rule.
       const nd = window.DQ.parseRange(L.newPrice), td = window.DQ.parseRange(L.tear.price);
       if (nd.length === 2 && td.length === 2) $('price').textContent = window.DQ.range(nd[0] + td[0], nd[1] + td[1]);
-      $('tearTxt').textContent = L.tear.area + ' sq ft, ' + L.tear.height + ' (' + L.tear.price + ')';
+      $('tearTxt').replaceChildren(L.tear.area + ' sq ft, ' + L.tear.height, document.createElement('br'), L.tear.price);
       $('tearLine').hidden = false;
-      $('split').textContent = 'New deck ' + L.newPrice + ' plus tear-down ' + L.tear.price;
+      const line = (label, price) => { const d = document.createElement('span'); d.className = 'line'; d.append(label + ' ', Object.assign(document.createElement('b'), { textContent: price })); return d; };
+      $('split').replaceChildren(line('New deck', L.newPrice), line('Tear-down', L.tear.price));
       $('split').hidden = false;
     }
     $('sampleNote').hidden = true;

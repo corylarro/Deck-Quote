@@ -483,12 +483,12 @@ $('lead').addEventListener('submit', async (e) => {
   $('lead').hidden = true; $('done').hidden = false; $('thanks').focus();
 });
 
-ui();
-}
 // embed: tell the parent page how tall we are
 if (EMBED && window.parent !== window) {
   const post = () => window.parent.postMessage({ type: 'deckquote:height', height: document.documentElement.scrollHeight }, '*');
   new ResizeObserver(post).observe(document.body); post();
+}
+ui();
 }
 </script>
 </body>
