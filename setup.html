@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Builder setup | Deck quote widget</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<script src="/config.js"></script>
+<style>
+:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--bg:#f3f4f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--ink);color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+header b{font:800 20px Archivo,Inter,sans-serif}
+header a{color:#fff}
+h1{font:800 clamp(30px,5vw,42px)/1.05 Archivo,Inter,sans-serif;margin:36px 0 8px}
+.lede{color:var(--dim);margin:0 0 24px;max-width:640px;font-size:17px}
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;padding-bottom:48px}
+.card{background:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:18px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.form{flex:3 1 420px}.out{flex:2 1 340px}
+@media(min-width:900px){.out{position:sticky;top:20px}}
+h2{font-size:17px;margin:0}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--dim)}
+input[type=text],input[type=tel],input[type=number]{font:16px Inter,system-ui,sans-serif;padding:10px 12px;border:1px solid #868c94;border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+input[type=color]{width:56px;height:44px;border:1px solid #868c94;border-radius:10px;padding:2px;background:#fff}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rate{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;font-size:15px}
+.rate.head{font-size:12px;color:var(--mute)}
+.rate input{padding:8px 10px}
+.out code,.out textarea{display:block;width:100%;background:var(--bg);border:1px solid #868c94;border-radius:10px;padding:10px 12px;font:13px/1.45 ui-monospace,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere;resize:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{min-height:44px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:600 15px Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:0}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:20;background:#fff;color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:600}
+.skip:focus{top:12px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to setup</a>
+<header><div class="wrap"><b>Deck quote widget · Builder setup</b><a href="/">See the homeowner view</a></div></header>
+<main class="wrap" id="main" tabindex="-1">
+<h1>Set your prices, get your widget.</h1>
+<p class="lede">Enter your business details and installed prices. You get a branded link to share and a snippet to paste on your website. Prices are per square foot unless noted.</p>
+<div class="cols">
+<form class="card form" id="f" novalidate>
+<fieldset>
+<legend>Your business</legend>
+<div class="grid2">
+<label class="f">Business name<input type="text" id="name" maxlength="60" autocomplete="organization"></label>
+<label class="f">Phone<input type="tel" id="phone" maxlength="30" autocomplete="tel"></label>
+</div>
+<label class="f">Brand color<input type="color" id="color"></label>
+</fieldset>
+
+<fieldset>
+<legend>Decking, per sq ft installed</legend>
+<div class="rate head"><span></span><span>Low</span><span>High</span></div>
+<div id="rates"></div>
+</fieldset>
+
+<fieldset>
+<legend>Railing, per linear ft</legend>
+<div class="rate head"><span></span><span>Low</span><span>High</span></div>
+<div id="rails"></div>
+</fieldset>
+
+<fieldset>
+<legend>Stairs and extras</legend>
+<div class="rate head"><span></span><span>Low</span><span>High</span></div>
+<div id="extras"></div>
+<div class="grid2">
+<label class="f">L-shape premium, %<input type="number" id="shapeL" min="0" step="1"></label>
+<label class="f">Two-level premium, %<input type="number" id="shapeTwo" min="0" step="1"></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Tearing out an old deck</legend>
+<div class="rate head"><span></span><span>Low</span><span>High</span></div>
+<div id="tears"></div>
+</fieldset>
+<button type="button" id="reset">Reset to sample prices</button>
+</form>
+
+<section class="card out" aria-labelledby="outTitle">
+<h2 id="outTitle">Your widget</h2>
+<div class="btns"><a class="btn primary" id="preview" href="/" target="_blank" rel="noopener">Open preview</a></div>
+<div class="f">Share link
+<code id="link"></code>
+</div>
+<div class="btns"><button type="button" data-copy="link">Copy link</button></div>
+<div class="f">Website embed, paste where the widget should appear
+<textarea id="embed" rows="4" readonly aria-label="Embed code"></textarea>
+</div>
+<div class="btns"><button type="button" data-copy="embed">Copy embed code</button></div>
+<span class="vh" role="status" id="copied"></span>
+<p class="note">Your settings live in the link and the snippet, so nothing is stored on a server. In this demo, submitted leads go to the Zero To Build inbox. Live accounts send them straight to your phone and email.</p>
+</section>
+</div>
+</main>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const D = window.DQ.DEFAULTS;
+  const p = new URLSearchParams(location.search).get('b');
+  let cfg = p ? window.DQ.decode(p) : window.DQ.merge(null);
+
+  const RATE_ROWS = [['pt', 'Pressure treated'], ['cedar', 'Cedar'], ['composite', 'Composite']];
+  const RAIL_ROWS = [['wood', 'Wood'], ['aluminum', 'Black metal'], ['cable', 'Cable'], ['glass', 'Glass']];
+  const EXTRA_ROWS = [['raised', 'Raised deck, added per sq ft'], ['stairs', 'Stairs, 4 ft wide set'], ['stairsPerFt', 'Each extra ft of stair width']];
+  const TEAR_ROWS = [['rate', 'Per sq ft (demo, haul-away, disposal)'], ['min', 'Minimum job'], ['raised', 'Raised deck, added per sq ft'], ['second', 'Second story, added per sq ft']];
+  const row = (id, label) => `<div class="rate"><label for="${id}_0">${label}</label><input type="number" min="0" step="1" id="${id}_0" aria-label="${label} low"><input type="number" min="0" step="1" id="${id}_1" aria-label="${label} high"></div>`;
+  $('rates').innerHTML = RATE_ROWS.map(([k, l]) => row('r_' + k, l)).join('');
+  $('rails').innerHTML = RAIL_ROWS.map(([k, l]) => row('l_' + k, l)).join('');
+  $('extras').innerHTML = EXTRA_ROWS.map(([k, l]) => row('x_' + k, l)).join('');
+  $('tears').innerHTML = TEAR_ROWS.map(([k, l]) => row('t_' + k, l)).join('');
+
+  function fill(c) {
+    $('name').value = c.sample ? '' : c.name;
+    $('name').placeholder = D.name;
+    $('phone').value = c.sample ? '' : c.phone;
+    $('phone').placeholder = D.phone;
+    $('color').value = c.color;
+    RATE_ROWS.forEach(([k]) => { $('r_' + k + '_0').value = c.rates[k][0]; $('r_' + k + '_1').value = c.rates[k][1]; });
+    RAIL_ROWS.forEach(([k]) => { $('l_' + k + '_0').value = c.rail[k][0]; $('l_' + k + '_1').value = c.rail[k][1]; });
+    EXTRA_ROWS.forEach(([k]) => { $('x_' + k + '_0').value = c[k][0]; $('x_' + k + '_1').value = c[k][1]; });
+    TEAR_ROWS.forEach(([k]) => { $('t_' + k + '_0').value = c.teardown[k][0]; $('t_' + k + '_1').value = c.teardown[k][1]; });
+    $('shapeL').value = c.shape.l;
+    $('shapeTwo').value = c.shape.two;
+  }
+  const pr = (id) => [+$(id + '_0').value || 0, +$(id + '_1').value || 0].map((v, i, a) => i === 1 ? Math.max(v, a[0]) : v);
+  function read() {
+    const name = $('name').value.trim();
+    const c = {
+      name: name || D.name,
+      phone: $('phone').value.trim() || D.phone,
+      color: $('color').value,
+      sample: !name,
+      rates: {}, rail: {},
+      raised: pr('x_raised'), stairs: pr('x_stairs'), stairsPerFt: pr('x_stairsPerFt'),
+      shape: { l: +$('shapeL').value || 0, two: +$('shapeTwo').value || 0 }
+    };
+    RATE_ROWS.forEach(([k]) => { c.rates[k] = pr('r_' + k); });
+    RAIL_ROWS.forEach(([k]) => { c.rail[k] = pr('l_' + k); });
+    c.teardown = {}; TEAR_ROWS.forEach(([k]) => { c.teardown[k] = pr('t_' + k); });
+    return window.DQ.merge(c);
+  }
+  function out() {
+    cfg = read();
+    const enc = window.DQ.encode(cfg);
+    const link = location.origin + '/?b=' + enc;
+    $('link').textContent = link;
+    $('preview').href = link;
+    $('embed').value = `<div id="deck-quote"></div>\n<script src="${location.origin}/embed.js" data-config="${enc}" async><\/script>`;
+    document.documentElement.style.setProperty('--accent', window.DQ.accent(cfg.color));
+    history.replaceState(null, '', '/setup?b=' + enc);
+  }
+  fill(cfg); out();
+  $('f').addEventListener('input', out);
+  $('reset').addEventListener('click', () => { fill(window.DQ.merge(null)); out(); });
+  document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+    const src = $(btn.dataset.copy);
+    const text = src.value !== undefined && src.tagName === 'TEXTAREA' ? src.value : src.textContent;
+    const was = btn.textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; $('copied').textContent = 'Copied to clipboard'; }
+    catch (_) { if (src.select) src.select(); btn.textContent = 'Press Ctrl+C or Cmd+C to copy'; }
+    setTimeout(() => { btn.textContent = was; }, 1800);
+  }));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>See your deck redone | Photo mockup and quote</title>
+<meta name="description" content="Upload a photo of your deck or backyard, pick materials, and see an AI mockup of your new deck with a price range.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script src="/config.js"></script>
+<style>
+:root{--ink:#17191c;--dim:#4a5058;--mute:#5b6169;--line:#868c94;--accent:#b8541f;--bg:#f3f4f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--ink)}
+h1,h2{margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:var(--ink);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-top:16px;padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;flex-grow:1}
+.brand b{font:800 20px Archivo,Inter,sans-serif}
+.brand small{font-size:13px;color:#a9b0b8}
+header a{color:#f0a070;font-weight:600;text-decoration:none;font-size:15px}
+.hero{padding:36px 20px 20px}
+.hero h1{font:800 clamp(30px,6vw,44px)/1.05 Archivo,Inter,sans-serif;max-width:720px;margin-bottom:10px}
+.hero p{margin:0;font-size:17px;color:var(--dim);max-width:620px}
+.cols{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;padding-bottom:48px}
+.stage{flex:999 1 520px;display:flex;flex-direction:column;gap:12px}
+@media(min-width:960px){.stage{position:sticky;top:20px}}
+.panel{flex:1 1 360px;background:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:20px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.panel h2{font-size:15px;font-weight:600}
+.grp{display:flex;flex-direction:column;gap:10px}
+.drop{position:relative;border-radius:18px;background:#e4e8eb;border:2px dashed #b7bec6;min-height:340px;display:grid;place-items:center;text-align:center;overflow:hidden;cursor:pointer}
+.drop.has{border:0;background:#111}
+.drop:focus-within{outline:3px solid #2f6fdb;outline-offset:2px}
+.drop .empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px;color:var(--dim)}
+.drop .empty b{font:800 22px Archivo,Inter,sans-serif;color:var(--ink)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.cmp{position:relative;width:100%;line-height:0;user-select:none;touch-action:pan-y}
+.cmp img{width:100%;height:auto;display:block}
+.cmp .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut,50%))}
+.cmp .after img{height:100%;object-fit:cover}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:3px;background:#fff;transform:translateX(-1.5px);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.cmp .bar::after{content:"";position:absolute;top:50%;left:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cmp .tag{position:absolute;top:12px;line-height:1;font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;background:rgba(23,25,28,.85);color:#fff}
+.cmp .tag.b{left:12px}.cmp .tag.a{right:12px;background:var(--accent)}
+.cmp input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.note{font-size:13px;color:var(--mute);margin:0}
+.samples{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:14px;color:var(--dim)}
+.samples button{min-height:44px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:600 14px Inter,system-ui,sans-serif;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.seg,.mat{cursor:pointer;font:600 14px Inter,system-ui,sans-serif;border-radius:12px;background:#fff;color:var(--ink);border:2px solid var(--line)}
+.seg{min-height:44px;padding:0 6px}
+.seg[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.g2,.g3,.g4,.g5{display:grid;gap:8px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:420px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mat{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;height:100%}
+.mat[aria-pressed=true]{border-color:var(--accent)}
+.mat i{display:block;height:24px;border-radius:6px}
+.mat b{font-size:14px;line-height:1.25;min-height:2.5em}
+.sw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
+.sw span{font-size:14px;color:var(--dim)}
+.row{display:flex;justify-content:space-between;font-size:15px;color:var(--dim)}
+.row strong{color:var(--ink)}
+input[type=range].sl{accent-color:var(--accent);width:100%;height:32px;margin:0}
+.chk{display:flex;align-items:center;gap:12px;font-size:15px;min-height:32px;cursor:pointer}
+.chk input{accent-color:var(--accent);width:22px;height:22px;margin:0}
+.cta{min-height:54px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}
+.cta:disabled{opacity:.45;cursor:not-allowed}
+.ghost{min-height:48px;border:1px solid #868c94;border-radius:12px;background:#fff;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.busy{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px 16px;font-size:15px}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid #e0e3e6;border-top-color:var(--accent);animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:#fdecea;color:#8a1c13;border-radius:12px;padding:12px 14px;font-size:15px}
+.est{background:var(--ink);color:#fff;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px;container-type:inline-size}
+.est .k{font-size:13px;color:#b7bec6}
+.est .v{font:800 24px/1.1 Archivo,Inter,sans-serif;font-size:clamp(20px,8.5cqi,32px);white-space:nowrap}
+.est .s{font-size:14px;color:#d5dade}
+.est .split{font-size:14px;color:#fff;display:flex;flex-direction:column;gap:2px;border-top:1px solid #33373d;margin-top:8px;padding-top:8px}
+.est .split span{display:flex;justify-content:space-between;gap:10px}
+.est .f{font-size:12px;color:#9aa2ab;margin-top:6px}
+form{display:flex;flex-direction:column;gap:8px}
+form label{font-size:14px;color:var(--dim);margin-top:4px}
+form input{font:16px Inter,system-ui,sans-serif;padding:12px 14px;border:1px solid #868c94;border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+input[aria-invalid=true]{border-color:#b42318}
+.ferr{font-size:13px;color:#b42318}
+footer{border-top:1px solid #e1e4e7;padding:22px 20px 32px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;max-width:1100px;margin:0 auto}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.skip{position:absolute;left:12px;top:-80px;z-index:20;background:#fff;color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.skip:focus{top:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mat{position:relative}
+.mat[aria-pressed=true]::after{content:"\2713";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:700 13px/22px Inter,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.sw button{position:relative}
+.sw button[aria-pressed=true]::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:6px;border:solid #fff;border-width:0 0 3px 3px;transform:translate(-50%,-70%) rotate(-45deg);filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
+a:hover{color:var(--accent)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#start">Skip to the photo tool</a>
+<header><div class="wrap">
+<div class="brand">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 20 L14 8 L25 20" fill="none" stroke="#f0a070" stroke-width="3" stroke-linejoin="round"/><path d="M6 24 H22" stroke="#fff" stroke-width="3"/></svg>
+<b data-brand>Ridgeline Decks</b><small id="sampleTag">Sample builder</small>
+</div>
+<a href="/" id="to3d">Design in 3D instead</a>
+</div></header>
+
+<main id="main">
+<section class="wrap hero">
+<h1>See your deck redone before anyone drives out.</h1>
+<p>Upload a photo of your old deck, or the spot where you want one. Pick your materials, and get a mockup with a price range in about a minute.</p>
+</section>
+
+<section class="wrap cols" id="start" tabindex="-1">
+<div class="stage">
+<label class="drop" id="drop" for="file">
+<div class="empty" id="empty">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-8 7"/></svg>
+<b>Add a photo</b>
+<span>Stand back far enough to see the whole deck or yard.</span>
+</div>
+<input type="file" id="file" accept="image/*">
+<img id="preview" alt="Your photo" hidden style="width:100%;height:auto;display:block">
+</label>
+<div class="samples" id="samples"><span>Or try a sample yard:</span>
+<button type="button" data-sample="old"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M2 16h20"/></svg>Old deck</button>
+<button type="button" data-sample="yard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Empty yard</button>
+</div>
+<div class="cmp" id="cmp" hidden>
+<img id="beforeImg" alt="Your photo before">
+<div class="after"><img id="afterImg" alt="AI mockup of your new deck"></div>
+<div class="bar" aria-hidden="true"></div>
+<span class="tag b">Before</span><span class="tag a">After</span>
+<input type="range" id="cut" min="0" max="100" value="50" aria-label="Compare before and after">
+</div>
+<div class="busy" id="busy" role="status" hidden><span class="spin" aria-hidden="true"></span><span id="busyText">Building your mockup…</span></div>
+<div class="err" id="err" role="alert" hidden></div>
+<p class="note" id="aiNote" hidden>AI concept image for inspiration only. Not to scale and not a construction drawing. Layout, framing, stair and railing code details, and exact colors are confirmed on site.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap" id="redoRow" hidden>
+<button type="button" class="ghost" id="again" style="flex:1 1 160px">Try another look</button>
+<button type="button" class="ghost" id="newPhoto" style="flex:1 1 160px">Use a different photo</button>
+<a class="ghost" id="saveImg" href="#" download="deck-mockup.jpg" style="flex:1 1 100%">Save image</a>
+</div>
+</div>
+
+<div class="panel">
+<div class="grp">
+<h2>What are we doing?</h2>
+<div class="g2">
+<button type="button" class="seg" data-set="mode" data-val="rebuild">Rebuild my deck</button>
+<button type="button" class="seg" data-set="mode" data-val="new">Add a new deck</button>
+</div>
+</div>
+
+<div class="grp">
+<h2>Material</h2>
+<div class="g3" id="mats"></div>
+<div class="sw" id="colors" role="group" aria-label="Board color"></div>
+</div>
+
+<div class="grp">
+<h2>Railing</h2>
+<div class="g5">
+<button type="button" class="seg" data-set="rail" data-val="wood">Wood</button>
+<button type="button" class="seg" data-set="rail" data-val="aluminum">Metal</button>
+<button type="button" class="seg" data-set="rail" data-val="cable">Cable</button>
+<button type="button" class="seg" data-set="rail" data-val="glass">Glass</button>
+<button type="button" class="seg" data-set="rail" data-val="none">None</button>
+</div>
+</div>
+
+<div class="grp">
+<h2>Height</h2>
+<div class="g2">
+<button type="button" class="seg" data-set="raised" data-val="false">Ground level</button>
+<button type="button" class="seg" data-set="raised" data-val="true">Raised</button>
+</div>
+<label class="chk" id="stairsRow"><input type="checkbox" id="stairs" checked>Stairs to the yard</label>
+</div>
+
+<div class="grp" style="gap:10px">
+<h2>Old deck</h2>
+<label class="chk"><input type="checkbox" id="tear" checked>Tear out the old deck first</label>
+<div class="grp" id="tearRow" style="gap:8px;padding-left:34px">
+<div class="g3">
+<button type="button" class="seg" data-set="tearH" data-val="low">Low</button>
+<button type="button" class="seg" data-set="tearH" data-val="raised">Raised</button>
+<button type="button" class="seg" data-set="tearH" data-val="second">2nd story</button>
+</div>
+<p class="note" id="tearSameNote">Priced on the same footprint as the new deck.</p>
+<div id="tearSizeRow" class="grp" style="gap:4px" hidden>
+<label class="row" for="tearA"><span>Old deck size</span><strong id="tearv">190 sq ft</strong></label>
+<input class="sl" id="tearA" type="range" min="40" max="800" step="10" value="190">
+</div>
+<p class="note">Includes demo, haul-away and disposal. Concrete footings are checked on site.</p>
+</div>
+</div>
+
+<div class="grp" style="gap:6px">
+<h2>Rough size</h2>
+<p class="note">A guess is fine. The builder measures on site.</p>
+<label class="row" for="w"><span>Width</span><strong id="wv">16 ft</strong></label>
+<input class="sl" id="w" type="range" min="8" max="32" step="1" value="16">
+<label class="row" for="d"><span>Depth</span><strong id="dv">12 ft</strong></label>
+<input class="sl" id="d" type="range" min="6" max="24" step="1" value="12">
+</div>
+
+<button type="button" class="cta" id="go" disabled>Add a photo to start</button>
+
+<div class="est">
+<span class="k">Your estimate</span>
+<span class="v" id="price"></span>
+<span class="s" id="summary"></span>
+<span class="split" id="split" hidden></span>
+<span class="f" id="priceNote">Sample pricing. Planning estimate, not a binding quote. Final price after a free site visit, depending on slope, footings, permits and current material prices.</span>
+</div>
+
+<form id="lead" novalidate>
+<h2>Send this to <span data-brand>Ridgeline Decks</span></h2>
+<label for="nm">Name</label>
+<input id="nm" autocomplete="name" aria-describedby="nmErr" required>
+<span class="ferr" id="nmErr" hidden>Enter your name.</span>
+<label for="ph">Mobile number</label>
+<input id="ph" type="tel" autocomplete="tel" placeholder="(503) 555-0123" aria-describedby="phErr" required>
+<span class="ferr" id="phErr" hidden>Enter a 10-digit US mobile number.</span>
+<label for="zp">ZIP code</label>
+<input id="zp" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="97124" aria-describedby="zpErr" required>
+<span class="ferr" id="zpErr" hidden>Enter a 5-digit ZIP code.</span>
+<button class="cta" type="submit" style="margin-top:8px">Send my photo and estimate</button>
+<span class="note">By sending, you agree to get your estimate and follow-up by text or call from <span data-brand>Ridgeline Decks</span>. Message and data rates may apply. Reply STOP to opt out. This is a demo, so no real builder receives your details.</span>
+</form>
+<div id="done" hidden style="display:flex;flex-direction:column;gap:12px">
+<h2 id="thanks" tabindex="-1" style="font:800 26px/1.1 Archivo,Inter,sans-serif">Estimate ready.</h2>
+<p style="margin:0;color:var(--dim)">In a live install, <span data-brand>Ridgeline Decks</span> gets your photo, the mockup and this spec, and calls or texts you directly.</p>
+<a class="ghost" href="/lead" id="leadLink">See the lead the builder gets</a>
+</div>
+</div>
+</section>
+<div class="vh" role="status" id="sr"></div>
+</main>
+
+<footer>
+<span>Demo of a photo mockup and quote tool for deck builders. Names and prices are samples.</span>
+<span><a href="/">3D designer</a> · <a href="/lead">Builder view</a> · Built by <a href="https://zerotobuild.dev">Zero To Build</a></span>
+</footer>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+const CFG = window.DQ.current();
+const params = new URLSearchParams(location.search);
+const B = params.get('b');
+document.documentElement.style.setProperty('--accent', window.DQ.accent(CFG.color));
+window.DQ.groups();
+document.querySelectorAll('[data-brand]').forEach((n) => { n.textContent = CFG.name; });
+$('sampleTag').hidden = !CFG.sample;
+$('priceNote').textContent = (CFG.sample ? 'Sample pricing. ' : 'Based on ' + CFG.name + ' pricing. ') + 'Planning estimate, not a binding quote. Final price after a free site visit, depending on slope, footings, permits and current material prices.';
+if (B) { $('to3d').href = '/?b=' + encodeURIComponent(B); $('leadLink').href = '/lead?b=' + encodeURIComponent(B); }
+
+const MATS = {
+  pt: { label: 'Pressure treated', colors: [['Natural', 0x9a8762], ['Cedar tone', 0xa2683f], ['Weathered gray', 0x8a8780]] },
+  cedar: { label: 'Cedar', colors: [['Natural', 0xb5693a], ['Honey', 0xc48a4a], ['Chestnut', 0x7e4a2d]] },
+  composite: { label: 'Composite', colors: [['Driftwood gray', 0x77706a], ['Walnut', 0x6b4a35], ['Charcoal', 0x45484c], ['Coastal sand', 0xa9987f]] }
+};
+const RAILS = { wood: 'Wood', aluminum: 'Black metal', cable: 'Cable', glass: 'Glass', none: 'No' };
+const S = { mode: 'rebuild', mat: 'composite', color: 0, rail: 'aluminum', raised: true, stairs: true, w: 16, d: 12, tear: true, tearH: 'raised', tearA: 190 };
+const tried = [S.mat];
+const startedAt = Date.now();
+let photo = null, after = null, lastKey = '', sample = null;
+
+$('mats').innerHTML = Object.keys(MATS).map((k) =>
+  `<button type="button" class="mat" data-set="mat" data-val="${k}"><i style="background:repeating-linear-gradient(90deg,${hex(MATS[k].colors[0][1])} 0 14px,rgba(0,0,0,.18) 14px 15px)"></i><b>${MATS[k].label}</b></button>`).join('');
+function drawColors() {
+  $('colors').innerHTML = MATS[S.mat].colors.map(([n, c], i) => `<button type="button" data-set="color" data-val="${i}" aria-label="${n}" title="${n}" style="background:${hex(c)}"></button>`).join('') + '<span id="colorName"></span>';
+}
+drawColors();
+
+// Pricing: same formula as the 3D designer, for a rectangular deck.
+const money = (v) => '$' + (Math.round(v / 100) * 100).toLocaleString('en-US');
+function quote() {
+  const area = S.w * S.d, st = S.raised && S.stairs, r = CFG.rates[S.mat];
+  let lo = area * r[0], hi = area * r[1];
+  if (S.raised) { lo += area * CFG.raised[0]; hi += area * CFG.raised[1]; }
+  const railFt = S.rail === 'none' ? 0 : S.w + 2 * S.d - (st ? 4 : 0);
+  if (railFt) { const rr = CFG.rail[S.rail]; lo += railFt * rr[0]; hi += railFt * rr[1]; }
+  if (st) { lo += CFG.stairs[0]; hi += CFG.stairs[1]; }
+  const bits = [area + ' sq ft', MATS[S.mat].colors[S.color][0].toLowerCase() + ' ' + MATS[S.mat].label.toLowerCase(), S.raised ? 'raised' : 'ground level'];
+  if (railFt) bits.push(RAILS[S.rail].toLowerCase() + ' railing');
+  if (st) bits.push('stairs');
+  // Rebuilds tear out the same footprint; a new deck can still replace an old one elsewhere.
+  let tear = null;
+  if (S.tear) {
+    const tArea = S.mode === 'rebuild' ? area : S.tearA, t = window.DQ.teardown(CFG, tArea, S.tearH);
+    tear = { area: tArea, height: window.DQ.TEAR_HEIGHTS[S.tearH], lo: t[0], hi: t[1], text: money(t[0]) + ' to ' + money(t[1]) };
+    bits.push('tear-down of a ' + tArea + ' sq ft old deck');
+  }
+  const newText = money(lo) + ' to ' + money(hi);
+  return { text: money(lo + (tear ? tear.lo : 0)) + ' to ' + money(hi + (tear ? tear.hi : 0)), sum: bits.join(' · '), railFt, st, newText, tear };
+}
+const key = () => JSON.stringify([S.mode, S.mat, S.color, S.rail, S.raised, S.stairs, S.mode === 'new' ? [S.w, S.d] : 0]);
+function ui() {
+  document.querySelectorAll('[data-set]').forEach((b) => b.setAttribute('aria-pressed', String(S[b.dataset.set]) === b.dataset.val));
+  $('colorName').textContent = MATS[S.mat].colors[S.color][0];
+  $('stairsRow').hidden = !S.raised;
+  $('wv').textContent = S.w + ' ft'; $('dv').textContent = S.d + ' ft';
+  const q = quote();
+  $('price').textContent = q.text; $('summary').textContent = q.sum;
+  $('tear').checked = S.tear; $('tearRow').hidden = !S.tear;
+  $('tearSameNote').hidden = S.mode !== 'rebuild'; $('tearSizeRow').hidden = S.mode === 'rebuild';
+  $('tearv').textContent = S.tearA + ' sq ft';
+  $('split').hidden = !q.tear;
+  if (q.tear) $('split').innerHTML = '<span><b>New deck</b><b>' + q.newText + '</b></span><span><b>Tear-down</b><b>' + q.tear.text + '</b></span>';
+  $('go').disabled = !photo || busy;
+  $('go').textContent = !photo ? 'Add a photo to start' : busy ? 'Working…' : after && key() !== lastKey ? 'Update my mockup' : after ? 'Make another version' : 'Show my new deck';
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-set]');
+  if (!b) return;
+  const k = b.dataset.set, v = b.dataset.val;
+  S[k] = v === 'true' ? true : v === 'false' ? false : /^\d+$/.test(v) ? +v : v;
+  if (k === 'mat') { S.color = 0; drawColors(); if (!tried.includes(v)) tried.push(v); }
+  if (k === 'mode') S.tear = v === 'rebuild';
+  ui();
+});
+$('stairs').addEventListener('change', (e) => { S.stairs = e.target.checked; ui(); });
+$('tear').addEventListener('change', (e) => { S.tear = e.target.checked; ui(); });
+$('tearA').addEventListener('input', (e) => { S.tearA = +e.target.value; ui(); });
+$('w').addEventListener('input', (e) => { S.w = +e.target.value; ui(); });
+$('d').addEventListener('input', (e) => { S.d = +e.target.value; ui(); });
+
+// Photo: shrink on the phone before upload (long side 1536 px, JPEG).
+function shrink(file, max) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('read')); };
+    img.src = url;
+  });
+}
+function showError(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
+$('file').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try { setPhoto(await shrink(f, 1536)); sample = null; } catch (_) { showError('That photo could not be opened. Try a JPEG or PNG.'); }
+  e.target.value = '';
+  ui();
+});
+function setPhoto(dataUrl) {
+  photo = dataUrl; after = null; lastKey = '';
+  $('preview').src = photo; $('preview').hidden = false; $('empty').hidden = true; $('drop').classList.add('has');
+  $('drop').hidden = false; $('cmp').hidden = true; $('aiNote').hidden = true; $('redoRow').hidden = true;
+  showError('');
+}
+// Fetch an image from this site as a data URL, or null if it isn't there.
+async function toDataUrl(path) {
+  try {
+    const r = await fetch(path);
+    if (!r.ok || !/image/.test(r.headers.get('content-type') || '')) return null;
+    const blob = await r.blob();
+    return await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
+  } catch (_) { return null; }
+}
+// One-tap sample yards: real photos, with a rendered scene as the fallback.
+document.querySelectorAll('[data-sample]').forEach((btn) => btn.addEventListener('click', async () => {
+  const kind = btn.dataset.sample, label = btn.lastChild.textContent;
+  btn.disabled = true; btn.lastChild.textContent = 'Loading…';
+  try {
+    let url = await toDataUrl('/samples/' + kind + '.jpg');
+    if (!url) { const { renderSample } = await import('/samples.js'); url = renderSample(kind); }
+    setPhoto(url);
+    $('sr').textContent = 'Sample photo loaded.';
+    // Samples always start from the recommended setup, so a saved mockup can match it.
+    Object.assign(S, { mode: kind === 'old' ? 'rebuild' : 'new', tear: kind === 'old', mat: 'composite', color: 0, rail: 'aluminum', raised: true, stairs: true, w: 16, d: 12 });
+    $('stairs').checked = true; $('w').value = 16; $('d').value = 12; drawColors();
+    sample = { kind, key: key() };
+    $('drop').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  } catch (err) { console.error(err); showError('The sample could not load. Try uploading a photo instead.'); }
+  btn.disabled = false; btn.lastChild.textContent = label;
+  ui();
+}));
+$('newPhoto').addEventListener('click', () => $('file').click());
+$('again').addEventListener('click', () => generate());
+
+// Before/after slider
+$('cut').addEventListener('input', (e) => $('cmp').style.setProperty('--cut', e.target.value + '%'));
+
+let busy = false;
+const MSGS = ['Looking at your photo…', 'Laying new boards…', 'Installing the railing…', 'Matching the light…', 'Almost there…'];
+async function generate() {
+  if (!photo || busy) return;
+  busy = true; showError(''); $('busy').hidden = false; ui();
+  const t0 = Date.now();
+  const tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $('busyText').textContent = MSGS[Math.min(MSGS.length - 1, Math.floor(s / 12))] + ' ' + s + 's'; }, 1000);
+  const ctrl = new AbortController(), kill = setTimeout(() => ctrl.abort(), 150000);
+  const k = key();
+  try {
+    // A sample on its recommended setup shows a saved mockup: instant and free.
+    const pre = sample && k === sample.key ? await toDataUrl('/samples/' + sample.kind + '-after.jpg') : null;
+    if (pre) { await new Promise((ok) => setTimeout(ok, 900)); showAfter(pre, k); return; }
+    const r = await fetch('/api/redo', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+      body: JSON.stringify({ image: photo, mode: S.mode, mat: S.mat, color: MATS[S.mat].colors[S.color][0], rail: S.rail, raised: S.raised, stairs: S.raised && S.stairs, w: S.w, d: S.d })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.image) {
+      const map = {
+        not_configured: 'Photo mockups are not switched on for this demo yet. The price estimate still works.',
+        rate_limited: 'You have made a lot of mockups in a short time. Try again in a little while.',
+        blocked: 'The AI could not edit this photo. Try a different photo of the deck or yard.',
+        too_large: 'That photo is too large. Try a smaller one.'
+      };
+      throw new Error(map[j.error] || 'The mockup did not come through. Please try again.');
+    }
+    showAfter(j.image, k);
+  } catch (err) {
+    showError(err.name === 'AbortError' ? 'That took too long. Please try again.' : err.message);
+  } finally {
+    clearInterval(tick); clearTimeout(kill); busy = false; $('busy').hidden = true; $('busyText').textContent = 'Building your mockup…'; ui();
+  }
+}
+function showAfter(img, k) {
+  after = img; lastKey = k;
+  $('beforeImg').src = photo; $('afterImg').src = after; $('saveImg').href = after;
+  $('cmp').style.setProperty('--cut', '50%'); $('cut').value = 50;
+  $('drop').hidden = true; $('cmp').hidden = false; $('aiNote').hidden = false; $('redoRow').hidden = false;
+  $('sr').textContent = 'Mockup ready. Drag or use the arrow keys on the before and after slider to compare.';
+  $('cmp').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+$('go').addEventListener('click', generate);
+
+// Lead form (same checks as the 3D designer)
+const digits = (v) => { let d = v.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') d = d.slice(1); return d; };
+const phoneOk = (v) => /^[2-9]\d{2}[2-9]\d{6}$/.test(digits(v));
+$('zp').addEventListener('input', () => { $('zp').value = $('zp').value.replace(/\D/g, '').slice(0, 5); });
+function small(src, max) {
+  return new Promise((res) => { const i = new Image(); i.onload = () => { const k = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.75)); }; i.onerror = () => res(null); i.src = src; });
+}
+$('lead').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('nm').value.trim(), okN = !!name, okP = phoneOk($('ph').value), okZ = /^\d{5}$/.test($('zp').value);
+  $('nm').setAttribute('aria-invalid', String(!okN)); $('ph').setAttribute('aria-invalid', String(!okP)); $('zp').setAttribute('aria-invalid', String(!okZ));
+  $('nmErr').hidden = okN; $('phErr').hidden = okP; $('zpErr').hidden = okZ;
+  if (!okN) { $('nm').focus(); return; } if (!okP) { $('ph').focus(); return; } if (!okZ) { $('zp').focus(); return; }
+  const q = quote();
+  const lead = {
+    builder: CFG.name, name, zip: $('zp').value, phone: digits($('ph').value), price: q.text,
+    shape: S.mode === 'rebuild' ? 'Rebuild of existing deck' : 'New deck (from photo)', w: S.w, d: S.d, wing: 0, area: S.w * S.d,
+    material: MATS[S.mat].label, color: MATS[S.mat].colors[S.color][0], compared: tried.map((k) => MATS[k].label),
+    height: S.raised ? 'Raised' : 'Ground level', railFt: q.railFt, railStyle: q.railFt ? RAILS[S.rail] : '',
+    stairs: q.st ? { w: 4, pos: 'to the yard' } : null, photo: !!photo, mockup: !!after,
+    railOn: S.rail !== 'none', stairsOn: S.stairs, cfg: B || null,
+    tear: q.tear ? { area: q.tear.area, height: q.tear.height, price: q.tear.text } : null, newPrice: q.newText,
+    seconds: Math.round((Date.now() - startedAt) / 1000), at: Date.now()
+  };
+  try { sessionStorage.setItem('deckLead', JSON.stringify(lead)); } catch (_) {}
+  try {
+    sessionStorage.removeItem('deckLeadImg');
+    if (photo) sessionStorage.setItem('deckLeadImg', JSON.stringify({ before: await small(photo, 640), after: after ? await small(after, 640) : null }));
+  } catch (_) {}
+  fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) }).catch(() => {});
+  $('thanks').textContent = `Estimate ready, ${name.split(/\s+/)[0]}.`;
+  $('lead').hidden = true; $('done').hidden = false; $('thanks').focus();
+});
+
+ui();
+}
+</script>
+</body>
+</html>
